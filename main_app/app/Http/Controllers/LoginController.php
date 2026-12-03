@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Berita;
+use App\Models\Lowongan;
 use App\Models\Sekolah;
 use App\Models\spmb;
 use App\Models\spmbSettings;
@@ -40,7 +42,17 @@ class LoginController extends Controller
             }
             return view('auth.home', compact('user','berkas_w','berkas_siswa','spmb_siswa','sekolah','deskripsi'));
         } else {
-            return view('auth.home', compact('user'));
+            // Ringkasan dashboard: superadmin melihat semua unit, admin hanya unitnya sendiri
+            $superadmin = $user->access === 'superadmin';
+            $unit = $superadmin ? null : Sekolah::find($user->tingkat);
+            $perUnit = fn ($query, string $kolom) => $superadmin ? $query : $query->where($kolom, $user->tingkat);
+            $ringkasan = [
+                'berita' => $perUnit(Berita::query(), 'tingkat')->count(),
+                'lowongan' => $perUnit(Lowongan::terbuka(), 'id_sekolah')->count(),
+                'pendaftar' => $perUnit(spmb::query(), 'id_sekolah')->count(),
+                'berita_terbaru' => $perUnit(Berita::query(), 'tingkat')->orderBy('tanggal', 'DESC')->first(),
+            ];
+            return view('auth.home', compact('user', 'unit', 'ringkasan'));
         }
     }
     public function login(Request $request)

@@ -58,14 +58,17 @@
             }
         }
         $kode = $sekolah->kode;
+        // Warna aksen per jenjang (sama dengan label jenjang di beranda)
         if($kode == 'KBTK' || $kode == 'KBTKBC') {
-            $warnabg = 'bg-green-300/50';
+            $tone = 'tone-kbtk';
         } else if($kode == 'SD' || $kode == 'SDBC') {
-            $warnabg = 'bg-red-300/50';
+            $tone = 'tone-sd';
         } elseif($kode == 'SMP' || $kode == 'SMPBC') {
-            $warnabg = 'bg-blue-300/50';
-        } elseif($kode == 'SMA' || $kode == 'SMK') {
-            $warnabg = 'bg-gray-300/50';
+            $tone = 'tone-smp';
+        } elseif($kode == 'SMA') {
+            $tone = 'tone-sma';
+        } else {
+            $tone = 'tone-smk';
         }
         if($kode == 'KBTK') {
             $linkheader = Vite::asset('resources/images/profile/kbtk.jpeg');
@@ -84,230 +87,234 @@
         } else if($kode == 'SMK') {
             $linkheader = Vite::asset('resources/images/profile/smk.jpg');
         };
+        $profil = $sekolah->profile;
+        $tanggalIzin = !empty($profil?->tanggal_izin_operasional) ? date('d F Y', strtotime($profil->tanggal_izin_operasional)) : '';
+        $noImage = Vite::asset('resources/images/no_image.jpg');
     @endphp
-    {{-- Headers Awal --}}
-    <div id="first-div" class="flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="h-screen w-screen">
-            <div class="relative w-screen h-screen bg-black/50">
-                <img class="w-screen h-screen object-cover brightness-75" src="{{ $linkheader }}"/>
-                <div class="absolute w-screen h-screen md:h-auto bottom-0 {{ $warnabg }} text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex md:inline-flex md:items-center h-full flex-wrap">
-                        <img src="{{ Vite::asset('resources/images/logo_hitam_putih.svg') }}" class="w-[130px] invert block ms-auto me-auto">
-                        <div class="text-place md:ms-10 text-center md:text-left">
-                            <p class="text-lg md:text-2xl font-bold">Sekolah Maitreyawira Tanjungpinang</p>
-                            <h1 class="text-5xl/15 font-bold">{{$sekolah->nama}}</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {{-- Isi Dalam --}}
-    <div class="flex justify-center items-center section-1">
-        <div class="my-25 px-2 reveal-250 w-full md:w-[75%]">
-            <h1 class="font-extrabold text-2xl/relaxed md:text-4xl/relaxed text-center text-blue-950">SELAMAT DATANG DI {{Str::upper($sekolah->nama)}}</h1>
-            <div class="text-lg/loose text-gray-800 text-center">{!! $sekolah->profile->deskripsi ?? '' !!}</div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center bg-gray-200">
-        <div class="my-25 px-5 reveal-250 grid grid-cols-1 md:grid-cols-3 w-full md:w-[80%] items-center gap-2">
-            <div class="kata-sambutan col-span-1 md:col-span-2 order-2 md:order-1 text-justify">
-                <p class="text-2xl/8 font-bold mb-5">Kata Sambutan Kepala Sekolah</p>
-                <div class="text-base/loose">
-                    {!! $sekolah->profile->kata_sambutan_kepsek ?? '' !!}
-                </div>
-            </div>
-            <div class="kepala-sekolah col-span-1 order-1 md:order-2">
-                @if ($sekolah != null && $sekolah->profile != null && $sekolah->profile->gambar_kepsek != null)
-                    <img src="{{ asset('storage/kepsek/'.$sekolah->profile->gambar_kepsek) }}" class="w-fit" />
-                @endif
-            </div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center section-1">
-        <div class="my-25 px-2 reveal-250 w-full md:w-[75%]">
-            <p class="text-xl md:text-2xl text-center text-blue-950 mb-5">Visi Sekolah</p>
-            <h1 class="text-2xl/relaxed md:text-4xl/relaxed text-center text-gray-800">{!! $sekolah->profile->visi_sekolah ?? '' !!}</h1>
-        </div>
-    </div>
-    <div class="flex justify-center items-center bg-blue-50">
-        <div class="my-25 px-10 md:px-2 reveal-250 w-full md:w-[75%]">
-            <p class="text-xl md:text-2xl text-center text-blue-950 mb-5">Misi Sekolah</p>
-            <div class="text-base/relaxed md:text-lg/relaxed text-justify text-gray-800 has-bulleting">{!! $sekolah->profile->misi_sekolah ?? '' !!}</div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center">
-        <div class="my-20 px-2 w-[80%]">
-            <h1 class="font-bold text-2xl md:text-3xl text-center text-blue-950 reveal">SEKOLAH KITA </h1>
-            <div class="my-10 grid grid-cols-1 md:grid-cols-3 gap-2 w-full">
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-250">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-yellow.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:50px">school</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-lg text-blue-950">Jumlah Murid</p>
-                        <p class="text-2xl font-black text-blue-950">{{$total_siswa ?? 0}}</p>
-                    </div>
-                </div>
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-500">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-blue.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:50px">person_4</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-lg text-blue-950">Jumlah Guru</p>
-                        <p class="text-2xl font-black text-blue-950">{{ $total_guru ?? 0 }}</p>
-                    </div>
-                </div>
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-750">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-red.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:50px">emoji_events</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-lg text-blue-950">Total Prestasi</p>
-                        <p class="text-2xl font-black text-blue-950">{{ $total_akademik ?? 0 + $total_non_akademik ?? 0 }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center section-2">
-        <div class="my-20 px-10 w-full md:w-[90%]">
-            <div class="grid grid-cols-1 md:grid-cols-6 gap-2 items-center">
-                <div class="col-span-1 md:col-span-6 mb-10"><p class="text-xl md:text-3xl font-bold text-center">PROFIL SEKOLAH</p></div>
-                <div class="profile-place col-span-1 md:col-span-4">
-                    <div class="grid grid-cols-6">
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Nama Sekolah</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->nama ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">NSS Sekolah</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->nss ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">NPSN Sekolah</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->npsn ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">SK Izin Operasional</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->sk_izin_operasional ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Tanggal Izin Operasional</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ date('d F Y',strtotime($sekolah->profile->tanggal_izin_operasional ?? '')) ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Akreditasi</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->akreditasi ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Nama Kepala Sekolah</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->nama_kepsek ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-6"><p class="text-base font-black mb-2 ">Alamat Sekolah</p></div>
 
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Alamat Jalan</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_jalan ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Kelurahan / Desa</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_kelurahan ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Kecamatan</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_kecamatan ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Kota</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_kota ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Provinsi</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_provinsi ?? '' }}</p></div>
-                        <div class="col-span-6 md:col-span-2"><p class="text-base md:text-left italic">Kode Pos</p></div>
-                        <div class="col-span-6 md:col-span-4 mb-3"><p class="text-base md:text-left">: {{ $sekolah->profile->alamat_kode_pos ?? '' }}</p></div>
+    {{-- Headers Awal --}}
+    <x-page-banner size="lg" :image="$linkheader" :title="$sekolah->nama" class="{{ $tone }}">
+        <x-slot:before>
+            <div class="mb-4 flex items-center gap-3 sm:mb-6 sm:gap-4">
+                <img src="{{ Vite::asset('resources/images/logo_hitam_putih.svg') }}" class="w-11 invert sm:w-16 md:w-20" alt="">
+                <p class="text-sm font-semibold text-white/85 sm:text-base md:text-xl">Sekolah Maitreyawira Tanjungpinang</p>
+            </div>
+        </x-slot:before>
+    </x-page-banner>
+    <div class="{{ $tone }} h-2 bg-[var(--tone)]"></div>
+
+    {{-- Sambutan & deskripsi --}}
+    <section>
+        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-14 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
+            <h2 class="mw-h3 lg:col-span-5">Selamat Datang di {{ $sekolah->nama }}</h2>
+            <div class="mw-prose lg:col-span-7 lg:text-lg">{!! $profil->deskripsi ?? '' !!}</div>
+        </div>
+    </section>
+
+    <section class="bg-mw-mist">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
+            @if ($profil != null && $profil->gambar_kepsek != null)
+                <figure class="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
+                    <div class="relative">
+                        <div class="{{ $tone }} absolute -bottom-4 -right-4 h-full w-full rounded-3xl bg-[var(--tone)]" aria-hidden="true"></div>
+                        <img src="{{ asset('storage/kepsek/'.$profil->gambar_kepsek) }}" class="relative aspect-[4/5] w-full rounded-3xl object-cover" alt="" onerror="this.onerror=null;this.src='{{ $noImage }}'" />
+                    </div>
+                    @if ($profil->nama_kepsek)
+                        <figcaption class="mt-8 text-center text-[15px] font-semibold text-mw-navy sm:mt-9 sm:text-base lg:text-left">{{ $profil->nama_kepsek }}</figcaption>
+                    @endif
+                </figure>
+            @endif
+            <div @class(['lg:col-span-7', 'lg:col-start-4 lg:col-span-6' => !($profil != null && $profil->gambar_kepsek != null)])>
+                <h2 class="mw-h3">Kata Sambutan Kepala Sekolah</h2>
+                <div class="mw-prose mt-6">
+                    {!! $profil->kata_sambutan_kepsek ?? '' !!}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Visi --}}
+    <section>
+        <div class="mx-auto max-w-5xl px-6 py-14 sm:py-20 text-center lg:px-8 lg:py-28">
+            <p class="text-sm font-semibold text-mw-blue sm:text-lg md:text-xl">Visi Sekolah</p>
+            <div class="mx-auto mt-5 max-w-4xl mw-display sm:mt-6">{!! $profil->visi_sekolah ?? '' !!}</div>
+        </div>
+    </section>
+
+    {{-- Misi --}}
+    <section class="bg-mw-sky">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-14 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
+            <h2 class="mw-h3 lg:col-span-5">Misi Sekolah</h2>
+            <div class="mw-prose lg:col-span-7 lg:text-lg">{!! $profil->misi_sekolah ?? '' !!}</div>
+        </div>
+    </section>
+
+    {{-- Angka sekolah --}}
+    <section class="relative overflow-hidden bg-mw-blue text-white">
+        <x-logo-stars class="pointer-events-none absolute -right-6 -top-4 w-64 opacity-90 md:right-10 md:w-80" />
+        <div class="relative mx-auto max-w-7xl px-6 py-14 sm:py-20 lg:px-8 lg:py-28">
+            <h2 class="title-sentence mw-h2 text-white">SEKOLAH KITA </h2>
+            <div class="mt-10 grid grid-cols-3 gap-3 sm:mt-14 sm:gap-8">
+                <div class="reveal-250 flex flex-col items-center gap-3 text-center sm:items-start sm:gap-5 sm:text-left">
+                    <x-blob-medallion color="yellow" icon="school" />
+                    <div>
+                        <p class="text-xs font-medium text-white/80 sm:text-lg">Jumlah Murid</p>
+                        <p class="mw-stat">{{$total_siswa ?? 0}}</p>
                     </div>
                 </div>
-                <div class="image-place col-span-1 md:col-span-2">
-                    <div class="w-[300px] h-[340px] bg-gray-400 p-5 rounded-lg md:-rotate-10">
-                        @if ($sekolah != null && $sekolah->profile != null && $sekolah->profile->gambar_sekolah != null)
-                            <img src="{{ asset('storage/sekolah/'.$sekolah->profile->gambar_sekolah) }}" class="w-[300px] h-full object-cover rounded-lg">
-                        @endif
+                <div class="reveal-500 flex flex-col items-center gap-3 text-center sm:items-start sm:gap-5 sm:text-left">
+                    <x-blob-medallion color="blue" icon="person_4" />
+                    <div>
+                        <p class="text-xs font-medium text-white/80 sm:text-lg">Jumlah Guru</p>
+                        <p class="mw-stat">{{ $total_guru ?? 0 }}</p>
+                    </div>
+                </div>
+                <div class="reveal-750 flex flex-col items-center gap-3 text-center sm:items-start sm:gap-5 sm:text-left">
+                    <x-blob-medallion color="red" icon="emoji_events" icon-size="!text-[30px] sm:!text-[50px] lg:!text-[64px]" />
+                    <div>
+                        <p class="text-xs font-medium text-white/80 sm:text-lg">Total Prestasi</p>
+                        <p class="mw-stat">{{ ($total_akademik ?? 0) + ($total_non_akademik ?? 0) }}</p>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="flex justify-center items-center">
-        {!! $sekolah->profile->maps ?? '' !!}
-    </div>
-    <div class="flex justify-center items-center">
-        <div class="my-20 px-10 w-full">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="col-span-1">
-                    <p class="text-lg font-bold text-center mb-10">Jumlah Guru Berdasarkan Persentase Jenis Kelamin</p>
-                    <div id="chart-guru"></div>
-                </div>
-                <div class="col-span-1">
-                    <p class="text-lg font-bold text-center mb-10">Jumlah Guru Berdasarkan Persentase Guru BerSertifikasi</p>
-                    <div id="chart-sertifikasi"></div>
-                </div>
-                <div class="col-span-1">
-                    <p class="text-lg font-bold text-center mb-10">Jumlah Guru Berdasarkan Persentase Pendidikan Terakhir</p>
-                    <div id="chart-pendik"></div>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-8 gap-5 mt-10">
-                <div class="col-span-6 md:col-start-3 md:col-span-4">
-                    <p class="text-lg font-bold text-center mb-10">Jumlah Prestasi Akademi Berdasarkan Tingkatan</p>
-                    <div id="chart-akademik"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-     {{-- Berita Kami --}}
-    <div class="flex justify-center items-center section-4 mt-20">
-        <div class="w-full px-2 my-10">
-            <h1 class="font-bold text-2xl md:text-3xl text-center text-blue-950 reveal">BERITA SEKOLAH</h1>
-            <div class="py-2 w-[80%] mx-auto news-container">
-                @foreach ($berita as $item)
+    </section>
+
+    {{-- Profil sekolah --}}
+    <section>
+        <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 lg:px-8 lg:py-24">
+            <h2 class="title-sentence mw-h2">PROFIL SEKOLAH</h2>
+            <div class="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+                <div class="lg:col-span-7">
                     @php
-                        $isiBerita = strip_tags($item->isi);
-                        $isiBerita = Str::limit($isiBerita,200,'...');
+                        $identitas = [
+                            'Nama Sekolah' => $sekolah->nama ?? '',
+                            'NSS Sekolah' => $profil->nss ?? '',
+                            'NPSN Sekolah' => $profil->npsn ?? '',
+                            'SK Izin Operasional' => $profil->sk_izin_operasional ?? '',
+                            'Tanggal Izin Operasional' => $tanggalIzin,
+                            'Akreditasi' => $profil->akreditasi ?? '',
+                            'Nama Kepala Sekolah' => $profil->nama_kepsek ?? '',
+                        ];
+                        $alamat = [
+                            'Alamat Jalan' => $profil->alamat_jalan ?? '',
+                            'Kelurahan / Desa' => $profil->alamat_kelurahan ?? '',
+                            'Kecamatan' => $profil->alamat_kecamatan ?? '',
+                            'Kota' => $profil->alamat_kota ?? '',
+                            'Provinsi' => $profil->alamat_provinsi ?? '',
+                            'Kode Pos' => $profil->alamat_kode_pos ?? '',
+                        ];
                     @endphp
-                    <div class="slide-item w-[33%] p-5">
-                        <div class="news-card w-full bg-white shadow-xl rounded-xl">
-                            <div class="w-full h-[200px] image-place">
-                                <img class="w-full h-full object-cover rounded-t-xl" src="{{ asset('storage/berita/'.$item->gambar) }}">
+                    <dl class="divide-y divide-mw-navy/8 rounded-3xl bg-white px-6 ring-1 ring-mw-navy/10 sm:px-8">
+                        @foreach ($identitas as $label => $nilai)
+                            <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                                <dt class="text-sm text-mw-navy/60 sm:text-[15px]">{{ $label }}</dt>
+                                <dd class="text-[15px] font-semibold text-mw-navy sm:text-base">{{ $nilai }}</dd>
                             </div>
-                            <div class="w-full article-place py-10 px-5 max-h-[300px]">
-                                <h4 class="text-blue-950 text-lg/6 font-black">{{Str::limit($item->judul,50,'...')}}</h4>
-                                <div class="text-blue-950 text-sm/6 mt-5 text-justify">{!! $isiBerita !!}</div>
+                        @endforeach
+                    </dl>
+                    <h3 class="mt-8 mb-3 text-base font-extrabold text-mw-navy sm:mt-10 sm:mb-4 sm:text-lg">Alamat Sekolah</h3>
+                    <dl class="divide-y divide-mw-navy/8 rounded-3xl bg-white px-6 ring-1 ring-mw-navy/10 sm:px-8">
+                        @foreach ($alamat as $label => $nilai)
+                            <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                                <dt class="text-sm text-mw-navy/60 sm:text-[15px]">{{ $label }}</dt>
+                                <dd class="text-[15px] font-semibold text-mw-navy sm:text-base">{{ $nilai }}</dd>
                             </div>
-                            <div class="w-full border-t-amber-300 border-t-1 px-5 py-3 flex justify-between items-center">
-                                <p class="text-amber-800 text-sm/6 font-bold">{{ date('d F Y',strtotime($item->tanggal)) }}</p>
-                                <a href="{{ route('home.berita.show',$item->uuid) }}" class="bg-amber-300 rounded-xl text-sm/6 py-1 px-2 hover:bg-amber-500 transition-all duration-100 cursor-pointer">Learn More</a>
-                            </div>
+                        @endforeach
+                    </dl>
+                </div>
+                <div class="lg:col-span-5">
+                    @if ($profil != null && $profil->gambar_sekolah != null)
+                        <div class="relative mx-auto max-w-sm lg:sticky lg:top-28 lg:max-w-none">
+                            <div class="{{ $tone }} absolute inset-0 -rotate-3 rounded-3xl bg-[var(--tone)]" aria-hidden="true"></div>
+                            <img src="{{ asset('storage/sekolah/'.$profil->gambar_sekolah) }}" class="relative aspect-[4/5] w-full rounded-3xl object-cover" alt="" onerror="this.onerror=null;this.src='{{ $noImage }}'">
                         </div>
-                    </div>
-                @endforeach
+                    @endif
+                </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    @if (!empty($profil?->maps))
+        <section class="mx-auto max-w-7xl px-6 pb-14 sm:pb-20 lg:px-8 lg:pb-24">
+            <div class="map-embed overflow-hidden rounded-3xl ring-1 ring-mw-navy/10">
+                {!! $profil->maps !!}
+            </div>
+        </section>
+    @endif
+
+    {{-- Grafik --}}
+    <section class="bg-mw-mist">
+        <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 lg:px-8 lg:py-24">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                <div class="rounded-3xl bg-white p-6 ring-1 ring-mw-navy/8">
+                    <p class="text-center text-sm font-bold text-mw-navy sm:text-base">Jumlah Guru Berdasarkan Persentase Jenis Kelamin</p>
+                    <div id="chart-guru" class="mt-6"></div>
+                </div>
+                <div class="rounded-3xl bg-white p-6 ring-1 ring-mw-navy/8">
+                    <p class="text-center text-sm font-bold text-mw-navy sm:text-base">Jumlah Guru Berdasarkan Persentase Guru BerSertifikasi</p>
+                    <div id="chart-sertifikasi" class="mt-6"></div>
+                </div>
+                <div class="rounded-3xl bg-white p-6 ring-1 ring-mw-navy/8">
+                    <p class="text-center text-sm font-bold text-mw-navy sm:text-base">Jumlah Guru Berdasarkan Persentase Pendidikan Terakhir</p>
+                    <div id="chart-pendik" class="mt-6"></div>
+                </div>
+                <div class="rounded-3xl bg-white p-6 ring-1 ring-mw-navy/8 md:col-span-3">
+                    <p class="text-center text-sm font-bold text-mw-navy sm:text-base">Jumlah Prestasi Akademi Berdasarkan Tingkatan</p>
+                    <div id="chart-akademik" class="mx-auto mt-6 max-w-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Berita Kami --}}
+    <x-news-section :berita="$berita" :show-badge="false" />
 
     <script type="module">
+        const font = { fontFamily: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif', foreColor: '#0a2558' };
+        const legend = { position: 'bottom', fontSize: '14px' };
         var options = {
             chart: {
                 width: '100%',
-                type: 'pie'
+                type: 'pie',
+                ...font
             },
+            legend,
             series: [{{ $jumlah_guru_laki ?? '' }},{{ $jumlah_guru_perempuan ?? '' }}],
             labels: ['Laki-laki','Perempuan'],
-            colors: ['#9EC6F3','#DA6C6C']
+            colors: ['#2a7de1','#e0371f']
         }
         var options2 = {
             chart: {
                 width: '100%',
-                type: 'pie'
+                type: 'pie',
+                ...font
             },
+            legend,
             series: [{{$sertifikasi}},{{ $total_guru - $sertifikasi }}],
             labels: ['Sudah','Belum'],
-            colors: ['#B0DB9C','#DA6C6C']
+            colors: ['#0f3d99','#f5b819']
         }
         var options3 = {
             chart: {
                 width: '100%',
-                type: 'pie'
+                type: 'pie',
+                ...font
             },
+            legend,
             series: [{{ $pendik_akhir_smp ?? '' }},{{ $pendik_akhir_sma ?? '' }},{{ $pendik_akhir_s1 ?? '' }},{{ $pendik_akhir_s2 ?? '' }}],
             labels: ['SMP','SMA/K','Sarjana','Master'],
-            colors: ['#DA6C6C','#FADA7A','#9EC6F3','#B0DB9C']
+            colors: ['#e0371f','#f5b819','#2a7de1','#0a2558']
         }
         var options4 = {
             chart : {
-                type: 'bar'
+                type: 'bar',
+                height: 320,
+                toolbar: { show: false },
+                ...font
             },
+            legend,
+            plotOptions: { bar: { borderRadius: 6, columnWidth: '45%' } },
             series: [{
                 name: 'Akademik',
                 data: [{{ $prestasi_akademik_kota.",".$prestasi_akademik_provinsi.",".$prestasi_akademik_nasional }}]
@@ -316,7 +323,7 @@
                 data: [{{ $prestasi_non_akademik_kota.",".$prestasi_non_akademik_provinsi.",".$prestasi_non_akademik_nasional }}]
             }
             ],
-            colors: ['#FADA7A','#9EC6F3','#B0DB9C'],
+            colors: ['#0f3d99','#f5b819'],
             xaxis: {
                 categories: ['Kota','Provinsi','Nasional']
             }
@@ -329,33 +336,5 @@
 
         chart.render();
         chart2.render();
-
-        $(".news-container").slick({
-            infinite: true,
-            speed: 500,
-            slidesToShow: 3,
-            slidesToScroll: 1,
-            arrows: true,
-            responsive: [
-                {
-                    breakpoint: 1024,
-                    settings: {
-                        slidesToShow: 2,
-                        slidesToScroll: 1,
-                        infinite: true,
-                        arrows:true
-                    }
-                },
-                {
-                    breakpoint: 763,
-                    settings: {
-                        slidesToShow: 1,
-                        slidesToScroll: 1,
-                        infinite: true,
-                        arrows:true
-                    }
-                }
-            ]
-        })
     </script>
 @endsection

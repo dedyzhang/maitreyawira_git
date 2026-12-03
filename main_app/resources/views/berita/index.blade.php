@@ -1,10 +1,10 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">Data Berita</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur Berita yang ingin dimasukkan didalam website sekolah</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
+    <div class="admin-card">
+        <h1 class="admin-title">Data Berita</h1>
+        <p class="admin-subtitle">Halaman untuk mengatur Berita yang ingin dimasukkan didalam website sekolah</p>
+        <div class="admin-divider"></div>
         {{-- Add your dashboard content here --}}
         @if(session('success'))
                 {{-- Error Alerts --}}
@@ -37,7 +37,7 @@
                         <th class="px-6 py-3"><span class="flex items-center">Tanggal <svg class="w-4 h-4 ms-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
                         </svg></span></th>
-                        <th class="px-6 py-3 min-w-48 md:min-w-md"><span class="flex items-center">Judul <svg class="w-4 h-4 ms-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <th class="px-6 py-3 min-w-56"><span class="flex items-center">Judul <svg class="w-4 h-4 ms-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
                         </svg></span></th>
                         <th class="px-6 py-3"><span class="flex items-center">Tingkat <svg class="w-4 h-4 ms-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">

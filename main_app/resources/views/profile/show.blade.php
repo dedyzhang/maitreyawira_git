@@ -1,10 +1,10 @@
 @extends('layouts.main')
 
 @section('container')
-<div class="p-4 bg-white rounded-lg shadow-md">
-    <h1 class="text-2xl font-bold">Data Profile Sekolah</h1>
-    <p class="text-gray-600 italic">Halaman untuk mengatur Profile Sekolah Naungan</p>
-    <div class="border-b border-b-gray-300 mt-3"></div>
+<div class="admin-card">
+    <h1 class="admin-title">Data Profile Sekolah</h1>
+    <p class="admin-subtitle">Halaman untuk mengatur Profile Sekolah Naungan</p>
+    <div class="admin-divider"></div>
     @if(session('success'))
                 {{-- Error Alerts --}}
         <div id="alert-1" class="flex items-center p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 mt-3" role="alert">

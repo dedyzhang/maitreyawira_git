@@ -1,50 +1,33 @@
 @extends('layouts.mainhome')
 
 @section('container')
-    <div id="first-div" class="flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="w-screen">
-            <div class="relative h-[500] w-screen bg-black/50">
-                <img class="w-screen h-[500] background-horizontalscroll object-cover brightness-75" src="{{ Vite::asset('resources/images/header/spmb.png') }}"/>
-                <div class="absolute w-screen h-full top-0 text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex sm:inline-flex items-center justify-center sm:items-center h-full flex-wrap">
-                        <div class="text-place sm:ms-10 text-center sm:text-left">
-                            <p class="text-4xl md:text-8xl font-bold">SPMB {{ $sekolah->kode}}</p>
-                            <h1 class="text-lg/10 md:text-2xl/15 font-bold">Sistem Penerimaan Siswa Baru</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center relative flex-wrap">
-        <div class="my-25 px-2 reveal-250 w-full md:w-[75%]">
-            <p class="text-xl md:text-2xl text-center text-blue-950 mb-5"><b>Informasi Tentang SPMB {{$sekolah->kode}}</b></p>
-            <div class="has-bulleting informasi px-5">
+    <x-page-banner :image="Vite::asset('resources/images/header/spmb.png')" img-class="background-horizontalscroll" :title="'SPMB '.$sekolah->kode" subtitle="Sistem Penerimaan Siswa Baru" />
+
+    <section class="bg-mw-mist">
+        <div class="mx-auto max-w-4xl px-4 py-14 sm:py-20 sm:px-6 lg:px-8 lg:py-24">
+            <h2 class="mw-h3 text-center">Informasi Tentang SPMB {{$sekolah->kode}}</h2>
+            <div class="informasi mw-prose mt-10 rounded-3xl bg-white px-5 py-10 shadow-[0_30px_60px_-40px_rgb(10_37_88/0.5)] ring-1 ring-mw-navy/8 sm:px-10 sm:py-12">
                 {!! $isi !!}
             </div>
         </div>
-    </div>
+    </section>
+
     @if ($status == 'online')
-        
-        <div class="flex justify-center items-center flex-wrap">
-            <div class="my-10 px-2 reveal-250 w-full md:w-[75%] grid grid-cols-1">
-                <div class="col-span-1">
-                    <h4 class="text-2xl md:text-4xl text-center text-blue-950">Berminat Sekolah di {{$sekolah->nama}} ?</h4>
-                </div>
-                <div class="col-span-1 mt-10 text-center flex justify-center gap-2">
-                    <a href="{{ route('home.spmb.daftar',strtolower($sekolah->kode)) }}" class="text-center px-5 py-4 bg-blue-200 text-blue-950 rounded-lg hover:bg-blue-500 hover:text-white outline-0 hover:outline-0">
-                        <b>Klik Disini Untuk Mendaftar</b>
+        <section class="bg-mw-mist px-4 pb-14 sm:pb-20 sm:px-6 lg:px-8 lg:pb-24">
+            <div class="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-mw-blue px-5 py-10 text-center text-white sm:px-12 sm:py-14">
+                <x-logo-stars class="pointer-events-none absolute -right-8 -top-6 w-56 opacity-80" />
+                <h4 class="relative mx-auto max-w-2xl mw-h3 text-white">Berminat Sekolah di {{$sekolah->nama}} ?</h4>
+                <div class="relative mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+                    <a href="{{ route('home.spmb.daftar',strtolower($sekolah->kode)) }}" class="btn-gold !px-6 !py-3.5 sm:!text-base">
+                        Klik Disini Untuk Mendaftar
                     </a>
-                    <a href="{{ route('home.spmb.status',strtolower($sekolah->kode)) }}" class="text-center px-5 py-4 bg-yellow-200 text-yellow-950 rounded-lg hover:bg-amber-500 hover:text-white outline-0 hover:outline-0">
-                        <b>Klik Disini Untuk Melihat Status Pendaftaran</b>
+                    <a href="{{ route('home.spmb.status',strtolower($sekolah->kode)) }}" class="inline-flex items-center justify-center rounded-full border-[1.5px] border-white/70 px-6 py-3.5 text-sm font-bold text-white sm:text-base transition hover:bg-white hover:text-mw-navy">
+                        Klik Disini Untuk Melihat Status Pendaftaran
                     </a>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
-    <div class="flex justify-center items-center">
-        <div class="h-[200px] w-full">
-            <img class="w-screen h-[300px] long-horizontal object-cover" src="{{ Vite::asset('resources/images/spmb/all_spmb_student.svg') }}"/>
-        </div>
-    </div>
+
+    <x-spmb-strip />
 @endsection

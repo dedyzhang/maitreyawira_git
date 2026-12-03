@@ -1,22 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
     <head>
         @include('layouts.head')
     </head>
-    <body class="antialiased bg-gray-200 w-full overflow-x-hidden">
-        {{-- Navbar  --}}
-        @include('layouts.navbar')
-        {{-- End Navbar --}}
+    <body class="admin-shell font-jakarta antialiased w-full overflow-x-hidden">
         {{-- Sidebar --}}
         @include('layouts.sidebar')
-        {{-- End Sidebar --}}
+        {{-- Top bar --}}
+        @include('layouts.navbar')
 
         {{-- Main Content --}}
-        <div class="p-4 sm:ml-64 pt-20">
-            @yield('container')
-        </div>
-        <div class="bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40 hidden"></div>
-        {{-- End Main Content --}}
+        <main class="admin-main lg:ml-64">
+            <div class="mx-auto max-w-[1400px] px-4 pt-20 pb-10 sm:px-6 lg:px-8 lg:pt-24">
+                @yield('container')
+            </div>
+        </main>
     </body>
 </html>
-

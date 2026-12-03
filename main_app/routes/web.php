@@ -4,6 +4,7 @@ use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\SpmbController;
+use App\Http\Middleware\AksesUnitSekolah;
 use App\Http\Middleware\isAdminandSuper;
 use App\Http\Middleware\isSiswa;
 use App\Http\Middleware\isSuperAdmin;
@@ -29,6 +30,14 @@ Route::get('/keunggulan', function () {
 Route::get('/pencapaian', function () {
     return view('home.pencapaian.index');
 })->name('home.pencapaian');
+Route::get('/galeri', function () {
+    return view('home.galeri.index');
+})->name('home.galeri');
+Route::get('/school-tour', function () {
+    return view('home.tour.index');
+})->name('home.tour');
+Route::get('/kontak', [HomeController::class, 'kontak'])->name('home.kontak');
+Route::get('/lowongan-kerja', [HomeController::class, 'lowongan'])->name('home.lowongan');
 
 Route::get('/spmb',[HomeController::class,'spmbIndex'])->name('home.spmb.index');
 Route::get('/spmb/{sekolah}',[HomeController::class,'spmbSekolah'])->name('home.spmb.sekolah');
@@ -46,9 +55,11 @@ Route::middleware('auth')->controller(LoginController::class)->group(function ()
     Route::get('/user/signout', 'logout')->name('signout');
     Route::get('/user/home', 'index')->name('home');
     Route::post('/user/ganti-password', 'gantiPassword')->name('user.gantiPassword');
-    Route::post('/user/{uuid}/reset-password', 'resetPassword')->name('user.resetPassword');
+    // Reset password akun admin hanya boleh dilakukan superadmin (menu Data Admin)
+    Route::post('/user/{uuid}/reset-password', 'resetPassword')->name('user.resetPassword')->middleware(isSuperAdmin::class);
 });
-Route::middleware(isAdminandSuper::class)->controller(SpmbController::class)->group(function() {
+// AksesUnitSekolah: admin unit hanya bisa membuka & mengubah data SPMB unitnya sendiri
+Route::middleware([isAdminandSuper::class, AksesUnitSekolah::class])->controller(SpmbController::class)->group(function() {
     Route::get('/user/spmb','index')->name('spmb.index');
     Route::get('/user/spmb/{sekolah}/show','show')->name('spmb.show');
     Route::get('/user/spmb/settings','settingsIndex')->name('spmb.settings.index');
@@ -90,7 +101,8 @@ Route::middleware(isAdminandSuper::class)->controller(SpmbController::class)->gr
 Route::resource('user/user', \App\Http\Controllers\UserController::class)->middleware(isSuperAdmin::class);
 Route::resource('user/sekolah', \App\Http\Controllers\SekolahController::class)->middleware(isSuperAdmin::class)->except('show');
 Route::resource('user/berita', \App\Http\Controllers\BeritaController::class)->middleware(isAdminandSuper::class);
-Route::resource('user/profile', \App\Http\Controllers\ProfileController::class)->middleware(isAdminandSuper::class);
+Route::resource('user/lowongan', \App\Http\Controllers\LowonganController::class)->except(['show'])->middleware(isAdminandSuper::class);
+Route::resource('user/profile', \App\Http\Controllers\ProfileController::class)->middleware([isAdminandSuper::class, AksesUnitSekolah::class]);
 
 //Siswa SPMB
 Route::middleware(isSiswa::class)->controller(SpmbController::class)->group(function() {

@@ -1,83 +1,99 @@
-<aside id="logo-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0 shadow-2xl-= sm:shadow-none" aria-label="Sidebar">
-    <div class="h-full px-3 py-4 overflow-y-auto bg-gray-50 dark:bg-gray-800 pt-20">
-       <ul class="space-y-2 font-medium">
+@php
+    // Menu aktif ditandai dari nama route yang sedang dibuka
+    $aktif = fn (...$pola) => request()->routeIs(...$pola);
+    $menu = function (string $route, string $ikon, string $label, array $pola) use ($aktif) {
+        return ['href' => route($route), 'ikon' => $ikon, 'label' => $label, 'aktif' => $aktif(...$pola)];
+    };
+@endphp
+<aside id="logo-sidebar" class="admin-sidebar fixed top-0 left-0 z-40 flex h-screen w-64 -translate-x-full flex-col transition-transform lg:translate-x-0" aria-label="Sidebar">
+    {{-- Identitas --}}
+    <a href="{{ route('home') }}" class="flex items-center gap-3 px-5 pt-5 pb-6">
+        <img src="{{ Vite::asset('resources/images/logo.png') }}" class="size-11 shrink-0" alt="" />
+        <span class="leading-tight">
+            <span class="block text-[15px] font-extrabold tracking-tight text-white">Maitreyawira</span>
+            <span class="block text-xs font-medium text-white/55">Panel Admin Sekolah</span>
+        </span>
+    </a>
+
+    <nav class="flex-1 overflow-y-auto px-3 pb-4">
+        <ul class="space-y-1">
             <li>
-                <a href="{{ route('home') }}" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">dashboard</span>
-                    <span class="ms-3">Dashboard</span>
+                @php($m = $menu('home', 'space_dashboard', 'Dashboard', ['home']))
+                <a href="{{ $m['href'] }}" @class(['admin-nav-link', 'is-active' => $m['aktif']]) @if($m['aktif']) aria-current="page" @endif>
+                    <span class="material-icons-round" aria-hidden="true">{{ $m['ikon'] }}</span>{{ $m['label'] }}
                 </a>
             </li>
-            @can('superadmin')
-            <li>
-                <button type="button" class="flex items-center w-full p-2 text-base text-gray-900 transition duration-75 rounded-lg group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 cursor-pointer" aria-controls="dropdown-example" data-collapse-toggle="dropdown-example">
-                    <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">laptop_chromebook</span>
-                    <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">Data</span>
-                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                    </svg>
-                </button>
-                <ul id="dropdown-example" class="hidden py-2 space-y-2">
-                    <li>
-                        <a href="{{ Route('user.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Data Admin</a>
-                    </li>
-                    <li>
-                        <a href="{{ Route('sekolah.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Data Sekolah</a>
-                    </li>
-                </ul>
-            </li>
-            @endcan
-            @canany(['admin','superadmin'])
-            <li>
-                <a href="{{ route('berita.index') }}" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">newspaper</span>
-                    <span class="ms-3">Berita</span>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('profile.index') }}" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">apartment</span>
-                    <span class="ms-3">Sekolah</span>
-                </a>
-            </li>
-            <li>
-                <button type="button" class="flex items-center w-full p-2 text-base text-gray-900 transition duration-75 rounded-lg group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 cursor-pointer" aria-controls="dropdown-spmb" data-collapse-toggle="dropdown-spmb">
-                    <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">how_to_reg</span>
-                    <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">SPMB</span>
-                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                    </svg>
-                </button>
-                <ul id="dropdown-spmb" class="hidden py-2 space-y-2">
-                    <li>
-                        <a href="{{ Route('spmb.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Data Siswa</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('spmb.interview.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Data Interview</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('spmb.hasil.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Hasil SPMB</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('spmb.settings.index') }}" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">Setting SPMB</a>
-                    </li>
-                </ul>
-            </li>
-            @endcanany
-            @can('siswa')
-                <li>
-                    <a href="{{ route('spmb.siswa') }}" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                        <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">person</span>
-                        <span class="ms-3">Identitas Pribadi</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('spmb.siswa.upload') }}" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                        <span class="material-icons-round w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true">upload_file</span>
-                        <span class="ms-3">Upload</span>
-                    </a>
-                </li>
-                 
-            @endcan
         </ul>
+
+        @canany(['admin','superadmin'])
+            <p class="admin-nav-group">Konten Website</p>
+            <ul class="space-y-1">
+                @foreach ([
+                    $menu('berita.index', 'newspaper', 'Berita', ['berita.*']),
+                    $menu('lowongan.index', 'work_outline', 'Lowongan Kerja', ['lowongan.*']),
+                    $menu('profile.index', 'apartment', 'Profil Sekolah', ['profile.*']),
+                ] as $m)
+                    <li>
+                        <a href="{{ $m['href'] }}" @class(['admin-nav-link', 'is-active' => $m['aktif']]) @if($m['aktif']) aria-current="page" @endif>
+                            <span class="material-icons-round" aria-hidden="true">{{ $m['ikon'] }}</span>{{ $m['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+
+            <p class="admin-nav-group">Penerimaan Siswa (SPMB)</p>
+            <ul class="space-y-1">
+                @foreach ([
+                    $menu('spmb.index', 'groups', 'Data Siswa', ['spmb.index', 'spmb.show', 'spmb.daftar', 'spmb.edit', 'spmb.informasi', 'spmb.siswa.detail', 'spmb.siswa.get.upload']),
+                    $menu('spmb.interview.index', 'record_voice_over', 'Data Interview', ['spmb.interview.*']),
+                    $menu('spmb.hasil.index', 'fact_check', 'Hasil SPMB', ['spmb.hasil.*']),
+                    $menu('spmb.settings.index', 'tune', 'Setting SPMB', ['spmb.settings', 'spmb.settings.*']),
+                ] as $m)
+                    <li>
+                        <a href="{{ $m['href'] }}" @class(['admin-nav-link', 'is-active' => $m['aktif']]) @if($m['aktif']) aria-current="page" @endif>
+                            <span class="material-icons-round" aria-hidden="true">{{ $m['ikon'] }}</span>{{ $m['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endcanany
+
+        @can('superadmin')
+            <p class="admin-nav-group">Pengaturan</p>
+            <ul class="space-y-1">
+                @foreach ([
+                    $menu('user.index', 'manage_accounts', 'Data Admin', ['user.*']),
+                    $menu('sekolah.index', 'domain', 'Data Sekolah', ['sekolah.*']),
+                ] as $m)
+                    <li>
+                        <a href="{{ $m['href'] }}" @class(['admin-nav-link', 'is-active' => $m['aktif']]) @if($m['aktif']) aria-current="page" @endif>
+                            <span class="material-icons-round" aria-hidden="true">{{ $m['ikon'] }}</span>{{ $m['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endcan
+
+        @can('siswa')
+            <p class="admin-nav-group">Pendaftaran Saya</p>
+            <ul class="space-y-1">
+                @foreach ([
+                    $menu('spmb.siswa', 'badge', 'Identitas Pribadi', ['spmb.siswa']),
+                    $menu('spmb.siswa.upload', 'upload_file', 'Upload', ['spmb.siswa.upload']),
+                ] as $m)
+                    <li>
+                        <a href="{{ $m['href'] }}" @class(['admin-nav-link', 'is-active' => $m['aktif']]) @if($m['aktif']) aria-current="page" @endif>
+                            <span class="material-icons-round" aria-hidden="true">{{ $m['ikon'] }}</span>{{ $m['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endcan
+    </nav>
+
+    <div class="border-t border-white/10 px-3 py-3">
+        <a href="{{ route('signout') }}" class="admin-nav-link">
+            <span class="material-icons-round" aria-hidden="true">logout</span>Keluar
+        </a>
     </div>
 </aside>

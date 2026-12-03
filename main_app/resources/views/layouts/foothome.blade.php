@@ -1,50 +1,39 @@
-<div class="flex justify-center items-center section-4 mt-20 bg-gray-200">
-    <div class="w-full px-2 mt-10 mb-2">
-        <div class="grid grid-cols-1 md:grid-cols-3 w-[80%] mx-auto items-end border-b border-gray-400 pb-5">
-            <div class="left-moto order-2 md:order-1">
-                <p class="text-[12px] text-center md:text-left">Bright Heart, Bright Mind, Bright Future</p>
+<footer class="bg-mw-navy text-white">
+    <div class="mx-auto max-w-7xl px-6 pt-12 pb-8 sm:pt-16 lg:px-8">
+        <div class="flex flex-col gap-5 border-b border-white/10 pb-10 md:flex-row md:items-center md:justify-between">
+            <div class="flex items-center gap-4">
+                <img class="size-12 sm:size-14" src="{{ Vite::asset('resources/images/logo.png') }}" alt="" />
+                <p class="max-w-[16rem] text-base/snug font-extrabold tracking-tight sm:text-lg/snug">Sekolah Maitreyawira Tanjungpinang</p>
             </div>
-            <div class="center-logo order-1 md:order-2">
-                <img class="size-15 mx-auto" src="{{ Vite::asset('resources/images/logo.png') }}" />
-                <p class="text-[12px] font-extrabold text-center mt-1 text-blue-950">Sekolah Maitreyawira Tanjungpinang</p>
+            <p class="text-sm font-semibold text-mw-gold sm:text-base">Bright Heart, Bright Mind, Bright Future</p>
+        </div>
+        <div class="grid grid-cols-1 gap-8 py-10 sm:gap-10 sm:py-12 md:grid-cols-12">
+            <div class="md:col-span-5">
+                <h3 class="text-base font-bold">About Maitreyawira <br class="hidden md:block">Tanjungpinang</h3>
+                <p class="mt-3 max-w-md text-sm/6 text-white/70 sm:mt-4 sm:text-[15px]/7">
+                    Sekolah Maitreyawira Tanjungpinang adalah lembaga pendidikan yang berlandaskan nilai-nilai humanis dan cinta kasih universal. Mengusung pendekatan holistik dalam pembelajaran, sekolah ini berkomitmen membentuk peserta didik yang tidak hanya unggul secara akademik, tetapi juga memiliki karakter mulia, empati, dan tanggung jawab sosial.
+                </p>
+            </div>
+            <div class="md:col-span-4">
+                <h3 class="text-base font-bold">Kontak Kami</h3>
+                <p class="mt-3 flex gap-3 text-sm/6 text-white/70 sm:mt-4 sm:text-[15px]/7">
+                    <i class="fa-solid fa-location-dot mt-1.5 text-mw-gold" aria-hidden="true"></i>
+                    <span>Gedung Sekolah Maitreyawira Tanjungpinang, Jl. Ir Sutami No 38, Bukit Bestari, Tanjungpinang, Kepulauan Riau, Indonesia</span>
+                </p>
+            </div>
+            <div class="md:col-span-3">
+                <h3 class="text-base font-bold">Quick Links</h3>
+                <ul class="mt-3 space-y-2 text-sm sm:mt-4 sm:text-[15px]">
+                    <li><a href="{{ route('home.index') }}" class="text-white/70 transition hover:text-mw-gold">Beranda</a></li>
+                    <li><a href="{{ route('home.visimisi') }}" class="text-white/70 transition hover:text-mw-gold">Visi Misi Sekolah</a></li>
+                    <li><a href="{{ route('home.keunggulan') }}" class="text-white/70 transition hover:text-mw-gold">Keunggulan Sekolah</a></li>
+                    <li><a href="{{ route('home.spmb.index') }}" class="text-white/70 transition hover:text-mw-gold">Sistem Penerimaan Siswa Baru</a></li>
+                    <li><a href="{{ route('home.lowongan') }}" class="text-white/70 transition hover:text-mw-gold">Lowongan Kerja</a></li>
+                </ul>
             </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 w-[80%] mx-auto mt-5 gap-10">
-            <div class="section">
-                <p class="text-[16px] font-bold text-blue-950">About Maitreyawira</p>
-                <p class="text-[16px] font-bold text-blue-950">Tanjungpinang</p>
-
-                <div class="mt-1 sm:mt-3 paragraf-place">
-                    <p class="text-[12px]/6 text-justify text-gray-700">
-                        Sekolah Maitreyawira Tanjungpinang adalah lembaga pendidikan yang berlandaskan nilai-nilai humanis dan cinta kasih universal. Mengusung pendekatan holistik dalam pembelajaran, sekolah ini berkomitmen membentuk peserta didik yang tidak hanya unggul secara akademik, tetapi juga memiliki karakter mulia, empati, dan tanggung jawab sosial.
-                    </p>
-                </div>
-            </div>
-            <div class="section">
-                <p class="text-[16px] font-bold text-blue-950">Kontak Kami</p>
-
-                <div class="mt-1 sm:mt-9 paragraf-place">
-                    <p class="text-[12px]/6 text-justify text-gray-700">
-                        Gedung Sekolah Maitreyawira Tanjungpinang, Jl. Ir Sutami No 38, Bukit Bestari, Tanjungpinang, Kepulauan Riau, Indonesia
-                    </p>
-                </div>
-            </div>
-            <div class="section">
-                <p class="text-[16px] font-bold text-blue-950">Quick Links</p>
-
-                <div class="mt-1 sm:mt-9">
-                    <ul class="d-block">
-                        <li><a href="#" class="text-[12px]/6 text-gray-700 hover:text-blue-900">Beranda</a></li>
-                        <li><a href="#" class="text-[12px]/6 text-gray-700 hover:text-blue-900">Visi Misi Sekolah</a></li>
-                        <li><a href="#" class="text-[12px]/6 text-gray-700 hover:text-blue-900">Keunggulan Sekolah</a></li>
-                        <li><a href="#" class="text-[12px]/6 text-gray-700 hover:text-blue-900">Sistem Penerimaan Siswa Baru</a></li>
-                        <li><a href="#" class="text-[12px]/6 text-gray-700 hover:text-blue-900">Lowongan Kerja</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="grid grid-cols-1 w-[80%] mx-auto mt-5">
-            <p class="text-[12px] text-gray-800 text-center">Copyright 2025 &copy; Sekolah Maitreyawira Tanjungpinang | All Rights Reserved</p>
+        <div class="border-t border-white/10 pt-6">
+            <p class="text-center text-sm text-white/50 md:text-left">Copyright 2025 &copy; Sekolah Maitreyawira Tanjungpinang | All Rights Reserved</p>
         </div>
     </div>
-</div>
+</footer>

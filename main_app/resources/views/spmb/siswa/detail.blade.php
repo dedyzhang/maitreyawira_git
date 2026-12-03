@@ -1,11 +1,11 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
+    <div class="admin-card">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold">SPMB {{$sekolah->kode}}</h1>
-                <p class="text-gray-600 italic">Halaman untuk mengatur data SPMB</p>
+                <h1 class="admin-title">SPMB {{$sekolah->kode}}</h1>
+                <p class="admin-subtitle">Halaman untuk mengatur data SPMB</p>
             </div>
             @php
                 $cetakBiodataRoute = ($user->access == 'siswa')
@@ -31,7 +31,7 @@
             </div>
         </div>
     </div>
-    <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
+    <div class="admin-card mt-5">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-y-10">
             <div class="col-span-1 md:col-span-2 flex justify-center items-center">
                 @php

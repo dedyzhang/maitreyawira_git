@@ -1,48 +1,23 @@
 @extends('layouts.mainhome')
 
 @section('container')
-    <div id="first-div" class="flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="w-screen">
-            <div class="relative h-[500] w-screen bg-black/50">
-                <img class="w-screen h-[500] background-horizontalscroll object-cover brightness-75" src="{{ Vite::asset('resources/images/header/spmb.png') }}"/>
-                <div class="absolute w-screen h-full top-0 text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex sm:inline-flex items-center justify-center sm:items-center h-full flex-wrap">
-                        <div class="text-place sm:ms-10 text-center sm:text-left">
-                            <p class="text-4xl md:text-8xl font-bold">SPMB {{$sekolah->kode}}</p>
-                            <h1 class="text-lg/10 md:text-2xl/15 font-bold">Sistem Penerimaan Siswa Baru</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center relative flex-wrap">
-        <div class="mt-25 px-2 reveal-250 w-full md:w-[75%]">
-            <p class="text-xl md:text-2xl text-center text-blue-950"><b>DAFTAR CALON SISWA SPMB {{$sekolah->kode}}</b></p>
-            <p class="text-base mb-5 mt-1 text-center">Gunakan Fitur Cari untuk memudahkan dalam pencarian nama calon siswa</p>
-            <div class="grid grid-cols-1">
+    <x-page-banner :image="Vite::asset('resources/images/header/spmb.png')" img-class="background-horizontalscroll" :title="'SPMB '.$sekolah->kode" subtitle="Sistem Penerimaan Siswa Baru" />
+
+    <section>
+        <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 lg:px-8 lg:py-24">
+            <h2 class="mw-h3">Daftar Calon Siswa SPMB {{$sekolah->kode}}</h2>
+            <p class="mw-body mt-3">Gunakan Fitur Cari untuk memudahkan dalam pencarian nama calon siswa</p>
+            <div class="mt-10 rounded-3xl bg-white p-4 ring-1 ring-mw-navy/10 sm:p-6">
                 <div class="relative overflow-x-auto">
-                    <table class="w-full text-sm text-gray-500 text-left rtl:text-right text-gray-500" id="table-sekolah">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                    <table class="w-full text-left text-sm text-mw-navy/80 rtl:text-right" id="table-sekolah">
+                        <thead class="bg-mw-mist text-xs font-bold text-mw-navy">
                             <tr>
-                                <th class="px-6 py-3"><span class="flex items-center">No 
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
-                                <th class="px-6 py-3"><span class="flex items-center">Nama Siswa
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
-                                <th class="px-6 py-3"><span class="flex items-center">ID SPMB 
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
-                                <th class="px-6 py-3"><span class="flex items-center">Gelombang 
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
-                                <th class="px-6 py-3"><span class="flex items-center">Tanggal Daftar 
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
-                                <th class="px-6 py-3"><span class="flex items-center">Keterangan
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 15 4 4 4-4m0-6-4-4-4 4"/>
-                                </svg></span></th>
+                                <th class="px-5 py-3.5">No</th>
+                                <th class="px-5 py-3.5">Nama Siswa</th>
+                                <th class="px-5 py-3.5">ID SPMB</th>
+                                <th class="px-5 py-3.5">Gelombang</th>
+                                <th class="px-5 py-3.5">Tanggal Daftar</th>
+                                <th class="px-5 py-3.5">Keterangan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,19 +31,19 @@
                                         $jumlah_berkas = 0;
                                     }
                                 @endphp
-                                <tr class="bg-white border-b border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <td class="px-6 py-3">{{$loop->iteration}}</td>
-                                    <td class="px-6 py-3">{{ $nama_siswa }}</td>
-                                    <td class="px-6 py-3">{{ $siswa->nis }}</td>
-                                    <td class="px-6 py-3">{{ $siswa->gelombang }}</td>
-                                    <td class="px-6 py-3">{{ $siswa->created_at->format('d M Y H:i') }}</td>
-                                    <td class="px-6 py-3 gap-1 flex">
+                                <tr class="border-b border-mw-navy/8 bg-white hover:bg-mw-mist/60">
+                                    <td class="px-5 py-3.5">{{$loop->iteration}}</td>
+                                    <td class="px-5 py-3.5 font-semibold text-mw-navy">{{ $nama_siswa }}</td>
+                                    <td class="px-5 py-3.5">{{ $siswa->nis }}</td>
+                                    <td class="px-5 py-3.5">{{ $siswa->gelombang }}</td>
+                                    <td class="px-5 py-3.5">{{ $siswa->created_at->format('d M Y H:i') }}</td>
+                                    <td class="px-5 py-3.5">
                                         @if ($jumlah_berkas == 0)
-                                            <span class="text-red-700">Berkas Masih Belum diupload</span>
+                                            <span class="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 ring-1 ring-red-200">Berkas Masih Belum diupload</span>
                                         @elseif($jumlah_berkas < $total_berkas)
-                                            <span class="text-orange-600">Berkas Masih Belum Lengkap</span>
+                                            <span class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">Berkas Masih Belum Lengkap</span>
                                         @elseif($jumlah_berkas == $total_berkas)
-                                            <span class="text-green-700">Berkas Sudah Lengkap</span>
+                                            <span class="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">Berkas Sudah Lengkap</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -78,10 +53,7 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="flex justify-center items-center">
-        <div class="h-[200px] w-full">
-            <img class="w-screen h-[300px] long-horizontal object-cover" src="{{ Vite::asset('resources/images/spmb/all_spmb_student.svg') }}"/>
-        </div>
-    </div>
+    </section>
+
+    <x-spmb-strip />
 @endsection

@@ -1,94 +1,47 @@
 @extends('layouts.mainhome')
 
 @section('container')
-    <div id="first-div" class="flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="w-screen">
-            <div class="relative h-[400] w-screen bg-black/50">
-                <img class="w-screen h-[400] object-cover brightness-75" src="{{ Vite::asset('resources/images/header/visimisi.jpg') }}"/>
-                <div class="absolute w-screen h-full top-0 text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex sm:inline-flex items-center justify-center sm:items-center h-full flex-wrap">
-                        <div class="text-place sm:ms-10 text-center sm:text-left">
-                            <p class="text-4xl md:text-4xl font-bold">Visi dan Misi</p>
-                            <h1 class="text-lg/10 md:text-2xl/15 font-bold">Visi dan Misi Sekolah Maitreyawira Tanjungpinang</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="flex justify-center items-center section-1">
-        <div class="my-25 px-2 reveal-250 w-full md:w-[75%]">
-            <p class="text-xl md:text-2xl text-center text-blue-950 mb-5">Visi Sekolah Maitreyawira</p>
-            <h1 class="text-2xl/relaxed md:text-4xl/relaxed text-center text-gray-800 italic">
-                Memancarkan Keindahan Kodruti Manusia demi terwujudnya Dunia Satu Keluarga
-            </h1>
-            <h3 class="text-xl/relaxed md:text-2xl/relaxed text-center text-gray-700 mt-15">
-            以展现人之美来实现世界一家</h3>
-        </div>
-    </div>
-    <div class="flex justify-center items-center bg-blue-50">
-        <div class="md:px-2 reveal-250 w-full">
-            <div class="grid grid-cols-1 sm:grid-cols-6 gap-5">
-                <div class="col-span-1 sm:col-span-4 text-base/relaxed md:text-lg/relaxed text-justify text-gray-800 has-bulleting ps-15 py-20">
-                    <p class="text-xl md:text-2xl text-center text-blue-950 mb-5">Misi Sekolah Maitreyawira</p>
-                    <ul>
-                        <li>
-                            <p>Membentuk peserta didik yang memiliki budaya mengasihi alam semesta </p>
-                            <p>造就拥有热爱大自然文化的学生</p>
-                        </li>
-                        <li>
-                            <p>Membangun peserta didik agar menghormati Kemuliaan Hidup semua Makhluk</p>
-                            <p>建设拥有尊敬一切生命尊严文明的学生</p>
-                        </li>
-                        <li>
-                            <p>Mendidik peserta didik agar meyakini harkat hidup manusia adalah tak ternilai</p>
-                            <p>教育学生拥有肯定自己人本身的价值是物价的价值观</p>
-                        </li>
-                        <li>
-                            <p>Membimbing peserta didik agar memiliki moralitas Dunia Satu Keluarga</p>
-                            <p>培意学生拥有世界一家的道德观</p>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-span-1 col-span-2">
-                    <img src="{{ Vite::asset('resources/images/school/visimisi2.jpg') }}" class="w-full h-full object-cover">
-                </div>
-            </div>
+    <x-page-banner :image="Vite::asset('resources/images/header/visimisi.jpg')" title="Visi dan Misi" subtitle="Visi dan Misi Sekolah Maitreyawira Tanjungpinang" />
 
+    {{-- Visi --}}
+    <section class="relative overflow-hidden">
+        <div class="mx-auto max-w-5xl px-6 py-14 sm:py-20 text-center lg:px-8 lg:py-28">
+            <p class="text-sm font-semibold text-mw-blue sm:text-lg md:text-xl">Visi Sekolah Maitreyawira</p>
+            <h2 class="mx-auto mt-5 max-w-4xl mw-display sm:mt-6">
+                Memancarkan Keindahan Kodruti Manusia demi terwujudnya Dunia Satu Keluarga
+            </h2>
+            <p class="mt-5 text-base/relaxed text-mw-navy/60 sm:mt-8 sm:text-xl/relaxed md:text-2xl/relaxed" lang="zh">以展现人之美来实现世界一家</p>
         </div>
-    </div>
-    <div class="flex justify-center items-center section-3">
-        <div class="my-20 px-2 w-[80%]">
-            <h1 class="font-bold text-2xl md:text-3xl text-center text-blue-950 reveal">MOTTO SEKOLAH </h1>
-            <div class="my-10 grid grid-cols-1 md:grid-cols-3 gap-2 w-full">
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-250">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-yellow.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:50px">emoji_emotions</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-xl font-black text-blue-950">Bright Hearts</p>
-                    </div>
-                </div>
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-500">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-blue.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:50px">emoji_objects</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-xl font-black text-blue-950">Bright Mind</p>
-                    </div>
-                </div>
-                <div class="flex justify-center flex-wrap my-5 md:my-0 reveal-750">
-                    <div class="logo-place relative w-30 hover:animate-[jello_1s]">
-                        <img class="w-full" src="{{ Vite::asset('resources/images/Icon/liquid-red.svg') }}" />
-                        <i class="material-icons-outlined absolute top-[50%] left-[50%] -translate-[50%] text-white" style="font-size:60px">emoji_events</i>
-                    </div>
-                    <div class="text-place mt-3 w-full text-center">
-                        <p class="text-xl font-black text-blue-950">Bright Future</p>
-                    </div>
-                </div>
+    </section>
+
+    {{-- Misi --}}
+    <section class="bg-mw-mist">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
+            <div class="lg:col-span-7">
+                <h2 class="mw-h3">Misi Sekolah Maitreyawira</h2>
+                <ul class="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
+                    @foreach ([
+                        ['Membentuk peserta didik yang memiliki budaya mengasihi alam semesta ', '造就拥有热爱大自然文化的学生'],
+                        ['Membangun peserta didik agar menghormati Kemuliaan Hidup semua Makhluk', '建设拥有尊敬一切生命尊严文明的学生'],
+                        ['Mendidik peserta didik agar meyakini harkat hidup manusia adalah tak ternilai', '教育学生拥有肯定自己人本身的价值是物价的价值观'],
+                        ['Membimbing peserta didik agar memiliki moralitas Dunia Satu Keluarga', '培意学生拥有世界一家的道德观'],
+                    ] as [$misi, $misiZh])
+                        <li class="flex gap-4">
+                            <svg class="mt-1 size-5 shrink-0 text-mw-gold sm:size-6" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.6-4.6 4.1 1.3 6L10 14.7l-5.4 3.1 1.3-6L1.3 7.7l6.1-.6z"/></svg>
+                            <div>
+                                <p class="text-[15px]/7 font-semibold text-mw-navy sm:text-lg/8">{{ $misi }}</p>
+                                <p class="mt-1 text-sm/6 text-mw-navy/60 sm:text-base/7" lang="zh">{{ $misiZh }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+            <div class="lg:col-span-5">
+                <img src="{{ Vite::asset('resources/images/school/visimisi2.jpg') }}" class="aspect-[4/5] w-full rounded-3xl object-cover shadow-[0_30px_60px_-34px_rgb(10_37_88/0.55)]" alt="" loading="lazy">
             </div>
         </div>
-    </div>
+    </section>
+
+    {{-- Motto --}}
+    <x-motto-band />
 @endsection

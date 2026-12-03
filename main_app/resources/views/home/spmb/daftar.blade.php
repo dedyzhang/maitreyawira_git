@@ -1,611 +1,310 @@
 @extends('layouts.mainhome')
 
 @section('container')
-    <div id="first-div" class="flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="w-screen">
-            <div class="relative h-[500] w-screen bg-black/50">
-                <img class="w-screen h-[500] background-horizontalscroll object-cover brightness-75" src="{{ Vite::asset('resources/images/header/spmb.png') }}"/>
-                <div class="absolute w-screen h-full top-0 text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex sm:inline-flex items-center justify-center sm:items-center h-full flex-wrap">
-                        <div class="text-place sm:ms-10 text-center sm:text-left">
-                            <p class="text-4xl md:text-8xl font-bold">SPMB {{$sekolah->kode}}</p>
-                            <h1 class="text-lg/10 md:text-2xl/15 font-bold">Sistem Penerimaan Siswa Baru</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-page-banner :image="Vite::asset('resources/images/header/spmb.png')" img-class="background-horizontalscroll" :title="'SPMB '.$sekolah->kode" subtitle="Sistem Penerimaan Siswa Baru" />
+    @php
+        $opsiPendidikan = array_combine(
+            $pendidikan = ['Tidak Sekolah', 'Putus SD', 'SD', 'SMP', 'SMA/SMK', 'Strata 1 (S1)', 'Strata 2 (S2)', 'Strata 3 (S3)'],
+            $pendidikan
+        );
+        $opsiPenghasilan = array_combine(
+            $penghasilan = ['Kurang dari Rp. 500.000', 'Rp. 500.000 - Rp. 999.999', 'Rp. 1.000.000 - Rp. 1.999.999', 'Rp. 2.000.000 - Rp. 4.999.999', 'Rp. 5.000.000 - Rp. 20.000.000', 'Tidak Berpenghasilan'],
+            $penghasilan
+        );
+    @endphp
     @if($status['status'] == null || $status['status'] == 'tutup')
-        <div class="my-10 px-5 md:px-0 w-full md:w-[85%] mx-auto">
-            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="alert">
-                <p class="font-bold">Pendaftaran Ditutup</p>
-                <p>Maaf, saat ini pendaftaran penerimaan siswa baru di {{$sekolah->nama}} sedang ditutup. Silakan kunjungi kembali di lain waktu.</p>
+        <section class="bg-mw-mist px-4 py-14 sm:py-20 sm:px-6 lg:py-24">
+            <div class="mx-auto flex max-w-2xl flex-col items-center rounded-3xl bg-white px-6 py-12 text-center ring-1 ring-mw-navy/8 sm:px-10" role="alert">
+                <span class="grid size-16 place-items-center rounded-full bg-mw-gold-soft text-amber-700">
+                    <span class="material-icons-round !text-[32px]" aria-hidden="true">event_busy</span>
+                </span>
+                <p class="mt-6 text-2xl font-extrabold tracking-tight text-mw-navy">Pendaftaran Ditutup</p>
+                <p class="mt-3 text-base/7 text-mw-navy/70">Maaf, saat ini pendaftaran penerimaan siswa baru di {{$sekolah->nama}} sedang ditutup. Silakan kunjungi kembali di lain waktu.</p>
             </div>
-        </div>
-    @else 
-    <form id="form-pendaftaran-spmb" action="{{ route('home.spmb.store',$sekolah->uuid) }}" method="POST">
+        </section>
+    @else
+    <form id="form-pendaftaran-spmb" action="{{ route('home.spmb.store',$sekolah->uuid) }}" method="POST" class="bg-mw-mist">
         @csrf
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 my-15 px-10 sm:px-2 w-full md:w-[85%] mx-auto gap-5">
-            <div class="col-span-1 sm:col-span-2 md:col-span-3 text-center mb-6">
-                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold">Formulir Penerimaan Siswa Baru</h2>
-                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 text-xs rounded-full border border-red-200">
+        <div class="mx-auto max-w-5xl px-4 pt-12 pb-6 sm:pt-16 sm:px-6 lg:px-8 lg:pt-20">
+            <div class="text-center">
+                <h2 class="mw-h3">Formulir Penerimaan Siswa Baru</h2>
+                <div class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-xs text-red-700 sm:text-sm">
                     <span class="font-bold text-red-600">*</span> Kolom bertanda bintang merah wajib diisi dengan benar dan lengkap.
                 </div>
             </div>
-            <div class="col-span-1 gap-3 grid grid-cols-1">
+        </div>
+
+        <div class="mx-auto max-w-5xl space-y-4 px-4 pb-6 sm:space-y-6 sm:px-6 lg:px-8">
+            {{-- I. Identitas Pribadi Siswa --}}
+            <x-form.section title="I. Identitas Pribadi Siswa" icon="person">
+                <x-form.field name="nama" label="Nama Lengkap Siswa" required placeholder="Masukkan Nama Lengkap Siswa" span />
                 <div class="form-group">
-                    <p><b>I. Identitas Pribadi Siswa</b></p>
-                </div>
-                <div class="form-group">
-                    <label for="nama" class="block text-sm @error('nama') text-red-800 @else text-gray-800 @endif mb-1">Nama Lengkap Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <input type="text" name="nama" id="nama" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('nama') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg  outline-0 focus:border-indigo-500" placeholder="Masukkan Nama Lengkap Siswa" value="{{ old('nama') }}" />
-                    @error('nama')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="jk" class="block text-sm @error('jk') text-red-800 @else text-gray-800 @endif mb-2">Jenis Kelamin Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <div id="group-jk" class="flex p-1 rounded-lg transition duration-150">
-                        <div class="flex items-center me-4">
-                            <input id="lk" type="radio" value="l" name="jk" class="w-4 h-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle border border-default appearance-none" @if(@old('jk') == 'l') checked @endif>
-                            <label for="lk" class="select-none ms-2 text-sm font-medium text-heading">Laki-Laki</label>
-                        </div>
-                        <div class="flex items-center me-4">
-                            <input id="pr" type="radio" value="p" name="jk" class="w-4 h-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle border border-default appearance-none" @if(@old('jk') == 'p') checked @endif>
-                            <label for="pr" class="select-none ms-2 text-sm font-medium text-heading">Perempuan</label>
-                        </div>
+                    <label for="lk" @class(['spmb-label', 'is-error' => $errors->has('jk')])>Jenis Kelamin Siswa <span class="text-mw-red">*</span></label>
+                    <div id="group-jk" class="grid grid-cols-2 gap-3 rounded-2xl transition duration-150 sm:max-w-sm">
+                        <label for="lk" class="choice-pill">
+                            <input id="lk" type="radio" value="l" name="jk" class="text-mw-blue" @if(@old('jk') == 'l') checked @endif>
+                            <span>Laki-Laki</span>
+                        </label>
+                        <label for="pr" class="choice-pill">
+                            <input id="pr" type="radio" value="p" name="jk" class="text-mw-blue" @if(@old('jk') == 'p') checked @endif>
+                            <span>Perempuan</span>
+                        </label>
                     </div>
                     @error('jk')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
+                        <p class="spmb-error"><span class="font-semibold">Perhatian!</span> Kolom ini wajib diisi.</p>
                     @enderror
                 </div>
                 @if(in_array('nisn',$formulir))
-                    <div class="form-group">
-                        <label for="nisn" class="block text-sm @error('nisn') text-red-800 @else text-gray-800 @endif mb-1">Nomor Induk Siswa Nasional (NISN) <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="nisn" id="nisn" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('nisn') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500" placeholder="Masukkan NISN Siswa" value="{{old('nisn')}}" />
-                        @error('nisn')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="nisn" label="Nomor Induk Siswa Nasional (NISN)" required placeholder="Masukkan NISN Siswa" />
                 @endif
-                <div class="form-group">
-                    <label for="tempat_lahir" class="block text-sm @error('tempat_lahir') text-red-800 @else text-gray-800 @endif mb-1">Tempat Lahir Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <input type="text" name="tempat_lahir" id="tempat_lahir" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('tempat_lahir') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500" placeholder="Masukkan Tempat Lahir Siswa" value="{{old('tempat_lahir')}}" />
-                    @error('tempat_lahir')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="tanggal_lahir" class="block text-sm @error('tanggal_lahir') text-red-800 @else text-gray-800 @endif mb-1">Tanggal Lahir Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('tanggal_lahir') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500" placeholder="Masukkan Tanggal Lahir Siswa" value="{{old('tanggal_lahir')}}" />
-                    @error('tanggal_lahir')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="agama" class="block text-sm @error('agama') text-red-800 @else text-gray-800 @endif mb-1">Agama Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <select name="agama" id="agama" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('agama') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500">
-                        <option value="">Pilih salah satu</option>
-                        <option value="Buddha" @if(old('agama') == "Buddha") selected @endif>Buddha</option>
-                        <option value="Islam" @if(old('agama') == "Islam") selected @endif>Islam</option>
-                        <option value="Protestan" @if(old('agama') == "Protestan") selected @endif>Kristen Protestan</option>
-                        <option value="Katolik" @if(old('agama') == "Katolik") selected @endif>Kristen Katolik</option>
-                        <option value="Hindu" @if(old('agama') == "Hindu") selected @endif>Hindu</option>
-                        <option value="Konghucu" @if(old('agama') == "Konghucu") selected @endif>Konghucu</option>
-                    </select>
-                    @error('agama')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
-                </div>
+                <x-form.field name="tempat_lahir" label="Tempat Lahir Siswa" required placeholder="Masukkan Tempat Lahir Siswa" />
+                <x-form.field name="tanggal_lahir" type="date" label="Tanggal Lahir Siswa" required placeholder="Masukkan Tanggal Lahir Siswa" />
+                <x-form.select name="agama" label="Agama Siswa" required :options="[
+                    'Buddha' => 'Buddha',
+                    'Islam' => 'Islam',
+                    'Protestan' => 'Kristen Protestan',
+                    'Katolik' => 'Kristen Katolik',
+                    'Hindu' => 'Hindu',
+                    'Konghucu' => 'Konghucu',
+                ]" />
                 @if(in_array('no_handphone',$formulir))
-                    <div class="form-group">
-                        <label for="no_handphone" class="block text-sm @error('no_handphone') text-red-800 @else text-gray-800 @endif mb-1">No Handphone Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="no_handphone" id="no_handphone" class="block w-full min-w-0 grow py-1.5 px-3 text-base @error('no_handphone') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 mask-phone" placeholder="Masukkan No Handphone Siswa" value="{{old('no_handphone')}}" />
-                        @error('no_handphone')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="no_handphone" label="No Handphone Siswa" required mask placeholder="Masukkan No Handphone Siswa" />
                 @endif
-        
                 @if(in_array('no_whatsapp',$formulir))
-                    <div class="form-group">
-                        <label for="no_whatsapp" class="block text-sm @error('no_whatsapp') text-red-800 @else text-gray-800 @endif mb-1">No Whatsapp Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="no_whatsapp" id="no_whatsapp" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('no_whatsapp') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500 mask-phone" placeholder="Masukkan No Whatsapp Siswa" value="{{ old('no_whatsapp') }}" />
-                        @error('no_whatsapp')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="no_whatsapp" label="No Whatsapp Siswa" required mask placeholder="Masukkan No Whatsapp Siswa" />
                 @endif
                 @if(in_array('no_telepon',$formulir))
-                    <div class="form-group">
-                        <label for="no_telepon" class="block text-sm @error('no_telepon') text-red-800 @else text-gray-800 @endif mb-1">No Telepon Rumah</label>
-                        <input type="text" name="no_telepon" id="no_telepon" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('no_telepon') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500 mask-phone" placeholder="Masukkan No Telepon Rumah Siswa" value="{{ old('no_telepon') }}" />
-                    </div>
-                    @error('no_telepon')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
+                    <x-form.field name="no_telepon" label="No Telepon Rumah" mask placeholder="Masukkan No Telepon Rumah Siswa" />
                 @endif
                 @if(in_array('email',$formulir))
-                    <div class="form-group">
-                        <label for="email" class="block text-sm @error('email') text-red-800 @else text-gray-800 @endif mb-1">Email Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="email" id="email" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('email') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Email Siswa" value="{{ old('email') }}" />
-                         @error('email')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="email" label="Email Siswa" required placeholder="Masukkan Email Siswa" />
                 @endif
                 @if(in_array('tinggi_badan',$formulir))
-                    <div class="form-group">
-                        <label for="tinggi_badan" class="block text-sm @error('tinggi_badan') text-red-800 @else text-gray-800 @endif mb-1">Tinggi Badan Siswa (cm) <span class="text-red-600 font-bold">*</span></label>
-                        <input type="number" name="tinggi_badan" id="tinggi_badan" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('tinggi_badan') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Dalam Bentuk Angka Saja" value="{{ old('tinggi_badan') }}" />
-                        @error('tinggi_badan')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="tinggi_badan" type="number" label="Tinggi Badan Siswa (cm)" required placeholder="Masukkan Dalam Bentuk Angka Saja" />
                 @endif
                 @if(in_array('berat_badan',$formulir))
-                    <div class="form-group">
-                        <label for="berat_badan" class="block text-sm @error('berat_badan') text-red-800 @else text-gray-800 @endif mb-1">Berat Badan Siswa (kg) <span class="text-red-600 font-bold">*</span></label>
-                        <input type="number" name="berat_badan" id="berat_badan" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('berat_badan') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Dalam Bentuk Angka Saja" value="{{ old('berat_badan') }}" />
-                         @error('berat_badan')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="berat_badan" type="number" label="Berat Badan Siswa (kg)" required placeholder="Masukkan Dalam Bentuk Angka Saja" />
                 @endif
                 @if(in_array('whatsapp_ortu',$formulir))
-                    <div class="form-group">
-                        <label for="whatsapp_ortu" class="block text-sm @error('whatsapp_ortu') text-red-800 @else text-gray-800 @endif mb-1">Whatsapp Orang Tua <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="whatsapp_ortu" id="whatsapp_ortu" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('whatsapp_ortu') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500 mask-phone" placeholder="Masukkan Dalam Bentuk Angka Saja" value="{{ old('whatsapp_ortu') }}" />
-                        @error('whatsapp_ortu')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="whatsapp_ortu" label="Whatsapp Orang Tua" required mask placeholder="Masukkan Dalam Bentuk Angka Saja" />
                 @endif
-            </div>
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>II. Identitas Tempat Tinggal</b></p>
-                </div>
-                <div class="form-group">
-                    <label for="alamat" class="block text-sm @error('alamat') text-red-800 @else text-gray-800 @endif mb-1">Alamat Siswa <span class="text-red-600 font-bold">*</span></label>
-                    <textarea name="alamat" id="alamat" class="block w-full min-w-0 grow py-1.5 px-3 text-base  focus:outline-none sm:text-sm/6 rounded-lg @error('alamat') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Alamat Siswa">{{ old('alamat') }}</textarea>
-                    @error('alamat')
-                        <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                    @enderror
-                </div>
+            </x-form.section>
+
+            {{-- II. Identitas Tempat Tinggal --}}
+            <x-form.section title="II. Identitas Tempat Tinggal" icon="home">
+                <x-form.field name="alamat" type="textarea" label="Alamat Siswa" required placeholder="Masukkan Alamat Siswa" span />
                 @if(in_array('rt_rw',$formulir))
-                    <div class="form-group">
-                        <label for="rt_rw" class="block text-sm @error('rt_rw') text-red-800 @else text-gray-800 @endif mb-1">RT / RW <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="rt_rw" id="rt_rw" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('rt_rw') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan RT / RW Alamat Siswa" value="{{ old('rt_rw') }}" />
-                        @error('rt_rw')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="rt_rw" label="RT / RW" required placeholder="Masukkan RT / RW Alamat Siswa" />
                 @endif
                 @if(in_array('kelurahan',$formulir))
-                    <div class="form-group">
-                        <label for="kelurahan" class="block text-sm @error('kelurahan') text-red-800 @else text-gray-800 @endif mb-1">Kelurahan <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="kelurahan" id="kelurahan" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('kelurahan') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Kelurahan Alamat Siswa" value="{{ old('kelurahan') }}" />
-                        @error('kelurahan')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="kelurahan" label="Kelurahan" required placeholder="Masukkan Kelurahan Alamat Siswa" />
                 @endif
                 @if(in_array('kecamatan',$formulir))
-                    <div class="form-group">
-                        <label for="kecamatan" class="block text-sm @error('kecamatan') text-red-800 @else text-gray-800 @endif mb-1">Kecamatan <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="kecamatan" id="kecamatan" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('kecamatan') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Kecamatan Alamat Siswa" value="{{ old('kecamatan') }}" />
-                        @error('kecamatan')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="kecamatan" label="Kecamatan" required placeholder="Masukkan Kecamatan Alamat Siswa" />
                 @endif
                 @if(in_array('kabupaten',$formulir))
-                    <div class="form-group">
-                        <label for="kabupaten" class="block text-sm @error('kabupaten') text-red-800 @else text-gray-800 @endif mb-1">Kabupaten/Kota <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="kabupaten" id="kabupaten" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('kabupaten') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Kabupaten/Kota Alamat Siswa" value="{{ old('kabupaten') }}" />
-                        @error('kabupaten')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="kabupaten" label="Kabupaten/Kota" required placeholder="Masukkan Kabupaten/Kota Alamat Siswa" />
                 @endif
                 @if(in_array('provinsi',$formulir))
-                    <div class="form-group">
-                        <label for="provinsi" class="block text-sm @error('provinsi') text-red-800 @else text-gray-800 @endif mb-1">Provinsi <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="provinsi" id="provinsi" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('provinsi') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Provinsi Alamat Siswa" value="{{ old('provinsi') }}" />
-                        @error('provinsi')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="provinsi" label="Provinsi" required placeholder="Masukkan Provinsi Alamat Siswa" />
                 @endif
                 @if(in_array('tinggal_dengan',$formulir))
-                    <div class="form-group">
-                        <label for="tinggal_dengan" class="block text-sm @error('tinggal_dengan') text-red-800 @else text-gray-800 @endif mb-1">Siswa Tinggal dengan <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="tinggal_dengan" id="tinggal_dengan" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('tinggal_dengan') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Siswa tinggal dengan siapa" value="{{ old('tinggal_dengan') }}" />
-                        @error('tinggal_dengan')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="tinggal_dengan" label="Siswa Tinggal dengan" required placeholder="Masukkan Siswa tinggal dengan siapa" />
                 @endif
                 @if(in_array('jarak',$formulir))
-                    <div class="form-group">
-                        <label for="jarak" class="block text-sm @error('jarak') text-red-800 @else text-gray-800 @endif mb-1">Jarak Rumah ke Sekolah ( km ) <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="jarak" id="jarak" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('tanggal_lahir') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan dalam bentuk angka saja" value="{{ old('jarak') }}" />
-                        @error('jarak')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="jarak" label="Jarak Rumah ke Sekolah ( km )" required placeholder="Masukkan dalam bentuk angka saja" />
                 @endif
                 @if(in_array('transportasi',$formulir))
-                    <div class="form-group">
-                        <label for="transportasi" class="block text-sm @error('transportasi') text-red-800 @else text-gray-800 @endif mb-1">Alat Transportasi ke sekolah <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="transportasi" id="transportasi" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('transportasi') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Menggunakan Apa siswa ke sekolah ?" value="{{ old('transportasi') }}" />
-                        @error('transportasi')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
+                    <x-form.field name="transportasi" label="Alat Transportasi ke sekolah" required placeholder="Menggunakan Apa siswa ke sekolah ?" />
                 @endif
-            </div>
+            </x-form.section>
 
             {{-- Data Kependudukan --}}
             @if(count(array_intersect($formulir, ['regis_akte','nik','anak_ke'])) > 0)
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Identitas Data Kependudukan</b></p>
-                </div>
-        
-                @if(in_array('regis_akte',$formulir))
-                    <div class="form-group">
-                        <label for="regis_akte" class="block text-sm @error('regis_akte') text-red-800 @else text-gray-800 @endif mb-1">No Registrasi Akta Kelahiran Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="regis_akte" id="regis_akte" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('regis_akte') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan No Registrasi Akta Kelahiran Siswa" value="{{ old('regis_akte') }}" />
-                        @error('regis_akte')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-                @if(in_array('nik',$formulir))
-                    <div class="form-group">
-                        <label for="nik" class="block text-sm @error('nik') text-red-800 @else text-gray-800 @endif mb-1">No Induk Kependudukan Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="nik" id="nik" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('nik') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Nomor Induk Kependudukan Siswa" value="{{ old('nik'); }}" />
-                        @error('nik')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-                @if(in_array('anak_ke',$formulir))
-                    <div class="form-group inline w-full my-2">
-                        <label for="anak_ke" class="text-sm @error('anak_ke') text-red-800 @else text-gray-800 @endif mb-1">Anak Ke <span class="text-red-600 font-bold">*</span></label>
-                        <input type="number" name="anak_ke" id="anak_ke" class="w-30 sm:w-20 md:w-30 min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('anak_ke') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Anak Ke" value="{{ old('anak_ke') }}"/>
-                        <label for="dari_ke" class="text-sm @error('dari_ke') text-red-800 @else text-gray-800 @endif mb-1">Dari <span class="text-red-600 font-bold">*</span></label>
-                        <input type="number" name="dari_ke" id="dari_ke" class="w-30 min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('dari_ke') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Dari" value="{{ old('dari_ke') }}" />
-                        @error('anak_ke')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom Anak Ke wajib diisi.</p>
-                        @enderror
-                        @error('dari_ke')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom Dari Ke wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-                
-            </div>
+                <x-form.section title="Identitas Data Kependudukan" icon="badge">
+                    @if(in_array('regis_akte',$formulir))
+                        <x-form.field name="regis_akte" label="No Registrasi Akta Kelahiran Siswa" required placeholder="Masukkan No Registrasi Akta Kelahiran Siswa" />
+                    @endif
+                    @if(in_array('nik',$formulir))
+                        <x-form.field name="nik" label="No Induk Kependudukan Siswa" required placeholder="Masukkan Nomor Induk Kependudukan Siswa" />
+                    @endif
+                    @if(in_array('anak_ke',$formulir))
+                        <div class="form-group md:col-span-2">
+                            <div class="grid grid-cols-2 gap-4 sm:max-w-md">
+                                <div>
+                                    <label for="anak_ke" @class(['spmb-label', 'is-error' => $errors->has('anak_ke')])>Anak Ke <span class="text-mw-red">*</span></label>
+                                    <input type="number" name="anak_ke" id="anak_ke" @class(['spmb-input', 'is-error' => $errors->has('anak_ke')]) placeholder="Anak Ke" value="{{ old('anak_ke') }}"/>
+                                </div>
+                                <div>
+                                    <label for="dari_ke" @class(['spmb-label', 'is-error' => $errors->has('dari_ke')])>Dari <span class="text-mw-red">*</span></label>
+                                    <input type="number" name="dari_ke" id="dari_ke" @class(['spmb-input', 'is-error' => $errors->has('dari_ke')]) placeholder="Dari" value="{{ old('dari_ke') }}" />
+                                </div>
+                            </div>
+                            @error('anak_ke')
+                                <p class="spmb-error"><span class="font-semibold">Perhatian!</span> Kolom Anak Ke wajib diisi.</p>
+                            @enderror
+                            @error('dari_ke')
+                                <p class="spmb-error"><span class="font-semibold">Perhatian!</span> Kolom Dari Ke wajib diisi.</p>
+                            @enderror
+                        </div>
+                    @endif
+                </x-form.section>
             @endif
 
             {{-- Ayah --}}
-            @if(count(array_intersect($formulir, ['nama_ayah,','nik_ayah','ttl_ayah','pekerjaan_ayah','pendidikan_ayah','handphone_ayah','penghasilan_ayah'])) > 0)
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Identitas Data Ayah</b></p>
-                </div>
-                @if(in_array('nama_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="nama_ayah" class="block text-sm text-gray-800 mb-1">Nama Ayah</label>
-                        <input type="text" name="nama_ayah" id="nama_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Nama Ayah" value="{{ old('nama_ayah') }}" />
-                    </div>
-                @endif
-                @if(in_array('nik_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="nik_ayah" class="block text-sm text-gray-800 mb-1">NIK Ayah</label>
-                        <input type="text" name="nik_ayah" id="nik_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan NIK Ayah" value="{{ old('nik_ayah') }}" />
-                    </div>
-                @endif
-                @if(in_array('ttl_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="tempat_lahir_ayah" class="block text-sm text-gray-800 mb-1">Tempat Lahir Ayah</label>
-                        <input type="text" name="tempat_lahir_ayah" id="tempat_lahir_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tempat Lahir Ayah" value="{{ old('tempat_lahir_ayah') }}" />
-                    </div>
-                    <div class="form-group">
-                        <label for="tanggal_lahir_ayah" class="block text-sm text-gray-800 mb-1">Tanggal Lahir Ayah</label>
-                        <input type="date" name="tanggal_lahir_ayah" id="tanggal_lahir_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tanggal Lahir Ayah" value="{{ old('tanggal_lahir_ayah') }}" />
-                    </div>
-                @endif
-                @if(in_array('pekerjaan_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="pekerjaan_ayah" class="block text-sm text-gray-800 mb-1">Pekerjaan Ayah</label>
-                        <input type="text" name="pekerjaan_ayah" id="pekerjaan_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Pekerjaan Ayah" value="{{ old('pekerjaan_ayah') }}" />
-                    </div>
-                @endif
-                @if(in_array('pendidikan_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="pendidikan_ayah" class="block text-sm text-gray-800 mb-1">Pendidikan Ayah</label>
-                        <select name="pendidikan_ayah" id="pendidikan_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Tidak Sekolah" @if(old('pendidikan_ayah') == 'Tidak Sekolah') selected @endif>Tidak Sekolah</option>
-                            <option value="Putus SD" @if(old('pendidikan_ayah') == 'Putus SD') selected @endif>Putus SD</option>
-                            <option value="SD" @if(old('pendidikan_ayah') == 'SD') selected @endif>SD</option>
-                            <option value="SMP" @if(old('pendidikan_ayah') == 'SMP') selected @endif>SMP</option>
-                            <option value="SMA/SMK" @if(old('pendidikan_ayah') == 'SMA/SMK') selected @endif>SMA/SMK</option>
-                            <option value="Strata 1 (S1)" @if(old('pendidikan_ayah') == 'Strata 1 (S1)') selected @endif>Strata 1 (S1)</option>
-                            <option value="Strata 2 (S2)" @if(old('pendidikan_ayah') == 'Strata 2 (S2)') selected @endif>Strata 2 (S2)</option>
-                            <option value="Strata 3 (S3)" @if(old('pendidikan_ayah') == 'Strata 3 (S3)') selected @endif>Strata 3 (S3)</option>
-                        </select>
-                    </div>
-                @endif
-                @if(in_array('handphone_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="handphone_ayah" class="block text-sm text-gray-800 mb-1">No Handphone Ayah</label>
-                        <input type="text" name="handphone_ayah" id="handphone_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 border-neutral-300 focus:border-indigo-500 mask-phone" placeholder="Masukkan Nomor Handphone Ayah" value="{{ old('handphone_ayah') }}" />
-                    </div>
-                @endif
-                @if(in_array('penghasilan_ayah',$formulir))
-                    <div class="form-group">
-                        <label for="penghasilan_ayah" class="block text-sm text-gray-800 mb-1">Penghasilan Ayah</label>
-                        <select name="penghasilan_ayah" id="penghasilan_ayah" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Kurang dari Rp. 500.000" @if(old('penghasilan_ayah') == 'Kurang dari Rp. 500.000') selected @endif>Kurang dari Rp. 500.000</option>
-                            <option value="Rp. 500.000 - Rp. 999.999" @if(old('penghasilan_ayah') == 'Rp. 500.000 - Rp. 999.999') selected @endif>Rp. 500.000 - Rp. 999.999</option>
-                            <option value="Rp. 1.000.000 - Rp. 1.999.999" @if(old('penghasilan_ayah') == 'Rp. 1.000.000 - Rp. 1.999.999') selected @endif>Rp. 1.000.000 - Rp. 1.999.999</option>
-                            <option value="Rp. 2.000.000 - Rp. 4.999.999" @if(old('penghasilan_ayah') == 'Rp. 2.000.000 - Rp. 4.999.999') selected @endif>Rp. 2.000.000 - Rp. 4.999.999</option>
-                            <option value="Rp. 5.000.000 - Rp. 20.000.000" @if(old('penghasilan_ayah') == 'Rp. 5.000.000 - Rp. 20.000.000') selected @endif>Rp. 5.000.000 - Rp. 20.000.000</option>
-                            <option value="Tidak Berpenghasilan" @if(old('penghasilan_ayah') == 'Tidak Berpenghasilan') selected @endif>Tidak Berpenghasilan</option>
-                        </select>
-                    </div>
-                @endif
-            </div>
+            @if(count(array_intersect($formulir, ['nama_ayah','nik_ayah','ttl_ayah','pekerjaan_ayah','pendidikan_ayah','handphone_ayah','penghasilan_ayah'])) > 0)
+                <x-form.section title="Identitas Data Ayah" icon="man">
+                    @if(in_array('nama_ayah',$formulir))
+                        <x-form.field name="nama_ayah" label="Nama Ayah" placeholder="Masukkan Nama Ayah" />
+                    @endif
+                    @if(in_array('nik_ayah',$formulir))
+                        <x-form.field name="nik_ayah" label="NIK Ayah" placeholder="Masukkan NIK Ayah" />
+                    @endif
+                    @if(in_array('ttl_ayah',$formulir))
+                        <x-form.field name="tempat_lahir_ayah" label="Tempat Lahir Ayah" placeholder="Masukkan Tempat Lahir Ayah" />
+                        <x-form.field name="tanggal_lahir_ayah" type="date" label="Tanggal Lahir Ayah" placeholder="Masukkan Tanggal Lahir Ayah" />
+                    @endif
+                    @if(in_array('pekerjaan_ayah',$formulir))
+                        <x-form.field name="pekerjaan_ayah" label="Pekerjaan Ayah" placeholder="Masukkan Pekerjaan Ayah" />
+                    @endif
+                    @if(in_array('pendidikan_ayah',$formulir))
+                        <x-form.select name="pendidikan_ayah" label="Pendidikan Ayah" :options="$opsiPendidikan" />
+                    @endif
+                    @if(in_array('handphone_ayah',$formulir))
+                        <x-form.field name="handphone_ayah" label="No Handphone Ayah" mask placeholder="Masukkan Nomor Handphone Ayah" />
+                    @endif
+                    @if(in_array('penghasilan_ayah',$formulir))
+                        <x-form.select name="penghasilan_ayah" label="Penghasilan Ayah" :options="$opsiPenghasilan" />
+                    @endif
+                </x-form.section>
             @endif
 
             {{-- Ibu --}}
-            @if(count(array_intersect($formulir, ['nama_ibu,','nik_ibu','ttl_ibu','pekerjaan_ibu','pendidikan_ibu','handphone_ibu','penghasilan_ibu'])) > 0)
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Identitas Data Ibu</b></p>
-                </div>
-                @if(in_array('nama_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="nama_ibu" class="block text-sm text-gray-800 mb-1">Nama Ibu</label>
-                        <input type="text" name="nama_ibu" id="nama_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Nama Ibu" value="{{ old('nama_ibu') }}" />
-                    </div>
-                @endif
-                @if(in_array('nik_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="nik_ibu" class="block text-sm text-gray-800 mb-1">NIK Ibu</label>
-                        <input type="text" name="nik_ibu" id="nik_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan NIK Ibu" value="{{ old('nik_ibu') }}" />
-                    </div>
-                @endif
-                @if(in_array('ttl_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="tempat_lahir_ibu" class="block text-sm text-gray-800 mb-1">Tempat Lahir Ibu</label>
-                        <input type="text" name="tempat_lahir_ibu" id="tempat_lahir_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tempat Lahir Ibu" value="{{ old('tempat_lahir_ibu') }}" />
-                    </div>
-                    <div class="form-group">
-                        <label for="tanggal_lahir_ibu" class="block text-sm text-gray-800 mb-1">Tanggal Lahir Ibu</label>
-                        <input type="date" name="tanggal_lahir_ibu" id="tanggal_lahir_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tanggal Lahir Ibu" value="{{ old('tanggal_lahir_ibu') }}" />
-                    </div>
-                @endif
-                @if(in_array('pekerjaan_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="pekerjaan_ibu" class="block text-sm text-gray-800 mb-1">Pekerjaan Ibu</label>
-                        <input type="text" name="pekerjaan_ibu" id="pekerjaan_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Pekerjaan Ibu" value="{{ old('pekerjaan_ibu') }}" />
-                    </div>
-                @endif
-                @if(in_array('pendidikan_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="pendidikan_ibu" class="block text-sm text-gray-800 mb-1">Pendidikan Ibu</label>
-                        <select name="pendidikan_ibu" id="pendidikan_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Tidak Sekolah" @if(old('pendidikan_ibu') == 'Tidak Sekolah') selected @endif>Tidak Sekolah</option>
-                            <option value="Putus SD" @if(old('pendidikan_ibu') == 'Putus SD') selected @endif>Putus SD</option>
-                            <option value="SD" @if(old('pendidikan_ibu') == 'SD') selected @endif>SD</option>
-                            <option value="SMP" @if(old('pendidikan_ibu') == 'SMP') selected @endif>SMP</option>
-                            <option value="SMA/SMK" @if(old('pendidikan_ibu') == 'SMA/SMK') selected @endif>SMA/SMK</option>
-                            <option value="Strata 1 (S1)" @if(old('pendidikan_ibu') == 'Strata 1 (S1)') selected @endif>Strata 1 (S1)</option>
-                            <option value="Strata 2 (S2)" @if(old('pendidikan_ibu') == 'Strata 2 (S2)') selected @endif>Strata 2 (S2)</option>
-                            <option value="Strata 3 (S3)" @if(old('pendidikan_ibu') == 'Strata 3 (S3)') selected @endif>Strata 3 (S3)</option>
-                        </select>
-                    </div>
-                @endif
-                @if(in_array('handphone_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="handphone_ibu" class="block text-sm text-gray-800 mb-1">No Handphone Ibu</label>
-                        <input type="text" name="handphone_ibu" id="handphone_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 border-neutral-300 focus:border-indigo-500 mask-phone" placeholder="Masukkan Nomor Handphone Ibu" value="{{ old('handphone_ibu') }}" />
-                    </div>
-                @endif
-                @if(in_array('penghasilan_ibu',$formulir))
-                    <div class="form-group">
-                        <label for="penghasilan_ibu" class="block text-sm text-gray-800 mb-1">Penghasilan Ibu</label>
-                        <select name="penghasilan_ibu" id="penghasilan_ibu" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Kurang dari Rp. 500.000" @if(old('penghasilan_ibu') == 'Kurang dari Rp. 500.000') selected @endif>Kurang dari Rp. 500.000</option>
-                            <option value="Rp. 500.000 - Rp. 999.999" @if(old('penghasilan_ibu') == 'Rp. 500.000 - Rp. 999.999') selected @endif>Rp. 500.000 - Rp. 999.999</option>
-                            <option value="Rp. 1.000.000 - Rp. 1.999.999" @if(old('penghasilan_ibu') == 'Rp. 1.000.000 - Rp. 1.999.999') selected @endif>Rp. 1.000.000 - Rp. 1.999.999</option>
-                            <option value="Rp. 2.000.000 - Rp. 4.999.999" @if(old('penghasilan_ibu') == 'Rp. 2.000.000 - Rp. 4.999.999') selected @endif>Rp. 2.000.000 - Rp. 4.999.999</option>
-                            <option value="Rp. 5.000.000 - Rp. 20.000.000" @if(old('penghasilan_ibu') == 'Rp. 5.000.000 - Rp. 20.000.000') selected @endif>Rp. 5.000.000 - Rp. 20.000.000</option>
-                            <option value="Tidak Berpenghasilan" @if(old('penghasilan_ibu') == 'Tidak Berpenghasilan') selected @endif>Tidak Berpenghasilan</option>
-                        </select>
-                    </div>
-                @endif
-            </div>
+            @if(count(array_intersect($formulir, ['nama_ibu','nik_ibu','ttl_ibu','pekerjaan_ibu','pendidikan_ibu','handphone_ibu','penghasilan_ibu'])) > 0)
+                <x-form.section title="Identitas Data Ibu" icon="woman">
+                    @if(in_array('nama_ibu',$formulir))
+                        <x-form.field name="nama_ibu" label="Nama Ibu" placeholder="Masukkan Nama Ibu" />
+                    @endif
+                    @if(in_array('nik_ibu',$formulir))
+                        <x-form.field name="nik_ibu" label="NIK Ibu" placeholder="Masukkan NIK Ibu" />
+                    @endif
+                    @if(in_array('ttl_ibu',$formulir))
+                        <x-form.field name="tempat_lahir_ibu" label="Tempat Lahir Ibu" placeholder="Masukkan Tempat Lahir Ibu" />
+                        <x-form.field name="tanggal_lahir_ibu" type="date" label="Tanggal Lahir Ibu" placeholder="Masukkan Tanggal Lahir Ibu" />
+                    @endif
+                    @if(in_array('pekerjaan_ibu',$formulir))
+                        <x-form.field name="pekerjaan_ibu" label="Pekerjaan Ibu" placeholder="Masukkan Pekerjaan Ibu" />
+                    @endif
+                    @if(in_array('pendidikan_ibu',$formulir))
+                        <x-form.select name="pendidikan_ibu" label="Pendidikan Ibu" :options="$opsiPendidikan" />
+                    @endif
+                    @if(in_array('handphone_ibu',$formulir))
+                        <x-form.field name="handphone_ibu" label="No Handphone Ibu" mask placeholder="Masukkan Nomor Handphone Ibu" />
+                    @endif
+                    @if(in_array('penghasilan_ibu',$formulir))
+                        <x-form.select name="penghasilan_ibu" label="Penghasilan Ibu" :options="$opsiPenghasilan" />
+                    @endif
+                </x-form.section>
             @endif
 
             {{-- Wali --}}
-            @if(count(array_intersect($formulir, ['nama_wali,','nik_wali','ttl_wali','pekerjaan_wali','pendidikan_wali','handphone_wali','penghasilan_wali'])) > 0)
-            
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Identitas Data Wali</b></p>
-                </div>
-                @if(in_array('nama_wali',$formulir))
-                    <div class="form-group">
-                        <label for="nama_wali" class="block text-sm text-gray-800 mb-1">Nama Wali</label>
-                        <input type="text" name="nama_wali" id="nama_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Nama Wali" value="{{ old('nama_wali') }}" />
-                    </div>
-                @endif
-                @if(in_array('nik_wali',$formulir))
-                    <div class="form-group">
-                        <label for="nik_wali" class="block text-sm text-gray-800 mb-1">NIK Wali</label>
-                        <input type="text" name="nik_wali" id="nik_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan NIK Wali" value="{{ old('nik_wali') }}" />
-                    </div>
-                @endif
-                @if(in_array('ttl_wali',$formulir))
-                    <div class="form-group">
-                        <label for="tempat_lahir_wali" class="block text-sm text-gray-800 mb-1">Tempat Lahir Wali</label>
-                        <input type="text" name="tempat_lahir_wali" id="tempat_lahir_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tempat Lahir Wali" value="{{ old('tempat_lahir_wali') }}" />
-                    </div>
-                    <div class="form-group">
-                        <label for="tanggal_lahir_wali" class="block text-sm text-gray-800 mb-1">Tanggal Lahir Wali</label>
-                        <input type="date" name="tanggal_lahir_wali" id="tanggal_lahir_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Tanggal Lahir Wali" value="{{ old('tanggal_lahir_wali') }}" />
-                    </div>
-                @endif
-                @if(in_array('pekerjaan_wali',$formulir))
-                    <div class="form-group">
-                        <label for="pekerjaan_wali" class="block text-sm text-gray-800 mb-1">Pekerjaan Wali</label>
-                        <input type="text" name="pekerjaan_wali" id="pekerjaan_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300" placeholder="Masukkan Pekerjaan Wali" value="{{ old('pekerjaan_wali') }}" />
-                    </div>
-                @endif
-                @if(in_array('pendidikan_wali',$formulir))
-                    <div class="form-group">
-                        <label for="pendidikan_wali" class="block text-sm text-gray-800 mb-1">Pendidikan Wali</label>
-                        <select name="pendidikan_wali" id="pendidikan_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Tidak Sekolah" @if(old('pendidikan_wali') == 'Tidak Sekolah') selected @endif>Tidak Sekolah</option>
-                            <option value="Putus SD" @if(old('pendidikan_wali') == 'Putus SD') selected @endif>Putus SD</option>
-                            <option value="SD" @if(old('pendidikan_wali') == 'SD') selected @endif>SD</option>
-                            <option value="SMP" @if(old('pendidikan_wali') == 'SMP') selected @endif>SMP</option>
-                            <option value="SMA/SMK" @if(old('pendidikan_wali') == 'SMA/SMK') selected @endif>SMA/SMK</option>
-                            <option value="Strata 1 (S1)" @if(old('pendidikan_wali') == 'Strata 1 (S1)') selected @endif>Strata 1 (S1)</option>
-                            <option value="Strata 2 (S2)" @if(old('pendidikan_wali') == 'Strata 2 (S2)') selected @endif>Strata 2 (S2)</option>
-                            <option value="Strata 3 (S3)" @if(old('pendidikan_wali') == 'Strata 3 (S3)') selected @endif>Strata 3 (S3)</option>
-                        </select>
-                    </div>
-                @endif
-                @if(in_array('handphone_wali',$formulir))
-                    <div class="form-group">
-                        <label for="handphone_wali" class="block text-sm text-gray-800 mb-1">No Handphone Wali</label>
-                        <input type="text" name="handphone_wali" id="handphone_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 border-neutral-300 focus:border-indigo-500 mask-phone" placeholder="Masukkan Nomor Handphone Wali" value="{{ old('handphone_wali') }}" />
-                    </div>
-                @endif
-                @if(in_array('penghasilan_wali',$formulir))
-                    <div class="form-group">
-                        <label for="penghasilan_wali" class="block text-sm text-gray-800 mb-1">Penghasilan Wali</label>
-                        <select name="penghasilan_wali" id="penghasilan_wali" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg outline-0 focus:border-indigo-500 border-neutral-300">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Kurang dari Rp. 500.000" @if(old('penghasilan_wali') == 'Kurang dari Rp. 500.000') selected @endif>Kurang dari Rp. 500.000</option>
-                            <option value="Rp. 500.000 - Rp. 999.999" @if(old('penghasilan_wali') == 'Rp. 500.000 - Rp. 999.999') selected @endif>Rp. 500.000 - Rp. 999.999</option>
-                            <option value="Rp. 1.000.000 - Rp. 1.999.999" @if(old('penghasilan_wali') == 'Rp. 1.000.000 - Rp. 1.999.999') selected @endif>Rp. 1.000.000 - Rp. 1.999.999</option>
-                            <option value="Rp. 2.000.000 - Rp. 4.999.999" @if(old('penghasilan_wali') == 'Rp. 2.000.000 - Rp. 4.999.999') selected @endif>Rp. 2.000.000 - Rp. 4.999.999</option>
-                            <option value="Rp. 5.000.000 - Rp. 20.000.000" @if(old('penghasilan_wali') == 'Rp. 5.000.000 - Rp. 20.000.000') selected @endif>Rp. 5.000.000 - Rp. 20.000.000</option>
-                            <option value="Tidak Berpenghasilan" @if(old('penghasilan_wali') == 'Tidak Berpenghasilan') selected @endif>Tidak Berpenghasilan</option>
-                        </select>
-                    </div>
-                @endif
-            </div>
+            @if(count(array_intersect($formulir, ['nama_wali','nik_wali','ttl_wali','pekerjaan_wali','pendidikan_wali','handphone_wali','penghasilan_wali'])) > 0)
+                <x-form.section title="Identitas Data Wali" icon="family_restroom">
+                    @if(in_array('nama_wali',$formulir))
+                        <x-form.field name="nama_wali" label="Nama Wali" placeholder="Masukkan Nama Wali" />
+                    @endif
+                    @if(in_array('nik_wali',$formulir))
+                        <x-form.field name="nik_wali" label="NIK Wali" placeholder="Masukkan NIK Wali" />
+                    @endif
+                    @if(in_array('ttl_wali',$formulir))
+                        <x-form.field name="tempat_lahir_wali" label="Tempat Lahir Wali" placeholder="Masukkan Tempat Lahir Wali" />
+                        <x-form.field name="tanggal_lahir_wali" type="date" label="Tanggal Lahir Wali" placeholder="Masukkan Tanggal Lahir Wali" />
+                    @endif
+                    @if(in_array('pekerjaan_wali',$formulir))
+                        <x-form.field name="pekerjaan_wali" label="Pekerjaan Wali" placeholder="Masukkan Pekerjaan Wali" />
+                    @endif
+                    @if(in_array('pendidikan_wali',$formulir))
+                        <x-form.select name="pendidikan_wali" label="Pendidikan Wali" :options="$opsiPendidikan" />
+                    @endif
+                    @if(in_array('handphone_wali',$formulir))
+                        <x-form.field name="handphone_wali" label="No Handphone Wali" mask placeholder="Masukkan Nomor Handphone Wali" />
+                    @endif
+                    @if(in_array('penghasilan_wali',$formulir))
+                        <x-form.select name="penghasilan_wali" label="Penghasilan Wali" :options="$opsiPenghasilan" />
+                    @endif
+                </x-form.section>
             @endif
 
             {{-- Penerima Kartu KPS/KIP --}}
-            @if(count(array_intersect($formulir, ['kps,','kip'])) > 0)
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Penerima Kartu KPS / KIP</b></p>
-                </div>
-                @if(in_array('kps',$formulir))
-                    <div class="form-group">
-                        <label for="kps" class="block text-sm text-gray-800 mb-1">No KPS ( Kartu Perlindungan Sosial )</label>
-                        <input type="text" name="kps" id="kps" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg border-neutral-300 outline-0 focus:border-indigo-500" placeholder="Masukkan No KPS Siswa" value="{{old('kps')}}" />
-                    </div>
-                @endif
-                @if(in_array('kip',$formulir))
-                    <div class="form-group">
-                        <label for="kip" class="block text-sm text-gray-800 mb-1">No KIP ( Kartu Indonesia Pintar )</label>
-                        <input type="text" name="kip" id="kip" class="block w-full min-w-0 grow py-1.5 px-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 rounded-lg border-neutral-300 outline-0 focus:border-indigo-500" placeholder="Masukkan No KIP Siswa" value="{{old('kip')}}" />
-                    </div>
-                @endif
-            
-            </div>
+            @if(count(array_intersect($formulir, ['kps','kip'])) > 0)
+                <x-form.section title="Penerima Kartu KPS / KIP" icon="credit_card">
+                    @if(in_array('kps',$formulir))
+                        <x-form.field name="kps" label="No KPS ( Kartu Perlindungan Sosial )" placeholder="Masukkan No KPS Siswa" />
+                    @endif
+                    @if(in_array('kip',$formulir))
+                        <x-form.field name="kip" label="No KIP ( Kartu Indonesia Pintar )" placeholder="Masukkan No KIP Siswa" />
+                    @endif
+                </x-form.section>
             @endif
 
             {{-- Identitas Sekolah --}}
-            @if(count(array_intersect($formulir, ['jenis_pendaftaran,','pindah_ke','sekolah_asal'])) > 0)
-            <div class="col-span-1 gap-3 grid grid-cols-1 content-start">
-                <div class="form-group">
-                    <p><b>Identitas Sekolah</b></p>
-                </div>
-                @if(in_array('jenis_pendaftaran',$formulir))
-                    <div class="form-group">
-                        <label for="jenis_pendaftaran" class="block text-sm @error('jenis_pendaftaran') text-red-800 @else text-gray-800 @endif mb-1">Jenis Pendaftaran Siswa <span class="text-red-600 font-bold">*</span></label>
-                        <select name="jenis_pendaftaran" id="jenis_pendaftaran" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('jenis_pendaftaran') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500">
-                            <option value="">Pilih salah satu</option>
-                            <option value="Siswa Baru" @if(old('jenis_pendaftaran') == 'Siswa Baru') selected @endif>Siswa Baru</option>
-                            <option value="Mutasi" @if(old('jenis_pendaftaran') == 'Mutasi') selected @endif>Siswa Mutasi/Pindahan</option>
-                        </select>
-                        @error('jenis_pendaftaran')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-                @if(in_array('pindah_ke',$formulir))
-                    <div class="form-group">
-                        <label for="pindah_ke" class="block text-sm @error('pindah_ke') text-red-800 @else text-gray-800 @endif mb-1">Pindah Ke Tingkat ( Khusus Pindahan Saja) <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="pindah_ke" id="pindah_ke" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('pindah_ke') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Pindah ke tingkat" value="{{old('pindah_ke')}}" />
-                        @error('pindah_ke')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-                @if(in_array('sekolah_asal',$formulir))
-                    <div class="form-group">
-                        <label for="sekolah_asal" class="block text-sm @error('sekolah_asal') text-red-800 @else text-gray-800 @endif mb-1">Sekolah Asal <span class="text-red-600 font-bold">*</span></label>
-                        <input type="text" name="sekolah_asal" id="sekolah_asal" class="block w-full min-w-0 grow py-1.5 px-3 text-base focus:outline-none sm:text-sm/6 rounded-lg @error('sekolah_asal') text-red-500 border-red-200 placeholder:text-red-800 @else text-gray-900 placeholder:text-gray-400 border-neutral-300 @enderror outline-0 focus:border-indigo-500" placeholder="Masukkan Ke Sekolah Asal" value="{{old('sekolah_asal')}}" />
-                        @error('sekolah_asal')
-                            <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Kolom ini wajib diisi.</p>
-                        @enderror
-                    </div>
-                @endif
-            </div>
+            @if(count(array_intersect($formulir, ['jenis_pendaftaran','pindah_ke','sekolah_asal'])) > 0)
+                <x-form.section title="Identitas Sekolah" icon="school">
+                    @if(in_array('jenis_pendaftaran',$formulir))
+                        <x-form.select name="jenis_pendaftaran" label="Jenis Pendaftaran Siswa" required :options="[
+                            'Siswa Baru' => 'Siswa Baru',
+                            'Mutasi' => 'Siswa Mutasi/Pindahan',
+                        ]" />
+                    @endif
+                    @if(in_array('pindah_ke',$formulir))
+                        <x-form.field name="pindah_ke" label="Pindah Ke Tingkat ( Khusus Pindahan Saja)" required placeholder="Pindah ke tingkat" />
+                    @endif
+                    @if(in_array('sekolah_asal',$formulir))
+                        <x-form.field name="sekolah_asal" label="Sekolah Asal" required placeholder="Masukkan Ke Sekolah Asal" span />
+                    @endif
+                </x-form.section>
             @endif
-        </div>
-        <div class="grid grid-cols-1 w-full md:w-[85%] px-10 md:px-0 md:mx-auto gap-5">
-            <div class="col-span-1 konfirmasi-box rounded-lg p-2 transition">
-                <div class="flex">
-                    <div class="flex items-center me-4">
-                        <input id="konfirmasi1" type="checkbox" value="konfirmasi1" name="konfirmasi1" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft @error('konfirmasi1') border-red-500 bg-red-100 @enderror" @if(old('konfirmasi1')) checked @endif>
-                        <label for="konfirmasi1" class="select-none ms-2 text-sm font-medium text-heading">Dengan ini saya menyatakan saya sudah membaca ketentuan SPMB dan sudah memahami prosedural SPMB online yang diselenggarakan. <span class="text-red-600 font-bold">*</span></label>
-                    </div>
+
+            {{-- Persetujuan --}}
+            <section class="spmb-section">
+                <header class="mb-5 flex items-center gap-3 border-b border-mw-navy/8 pb-4 sm:mb-6 sm:pb-5">
+                    <span class="grid size-10 shrink-0 sm:size-11 place-items-center rounded-2xl bg-mw-sky text-mw-blue">
+                        <span class="material-icons-round" aria-hidden="true">task_alt</span>
+                    </span>
+                    <h3 class="text-base font-extrabold tracking-tight text-mw-navy sm:text-lg">Persetujuan</h3>
+                </header>
+                <div class="space-y-3">
+                    <label for="konfirmasi1" class="konfirmasi-box consent-card">
+                        <input id="konfirmasi1" type="checkbox" value="konfirmasi1" name="konfirmasi1" class="mt-0.5 size-5 shrink-0 rounded-md text-mw-blue @error('konfirmasi1') border-red-500 bg-red-100 @enderror" @if(old('konfirmasi1')) checked @endif>
+                        <span>
+                            <span class="block text-sm/6 font-medium text-mw-navy sm:text-[15px]/6">Dengan ini saya menyatakan saya sudah membaca ketentuan SPMB dan sudah memahami prosedural SPMB online yang diselenggarakan. <span class="font-bold text-mw-red">*</span></span>
+                            @error('konfirmasi1')
+                                <span class="spmb-error block"><span class="font-semibold">Perhatian!</span> Anda harus menyetujui ketentuan ini untuk melanjutkan.</span>
+                            @enderror
+                        </span>
+                    </label>
+                    <label for="konfirmasi2" class="konfirmasi-box consent-card">
+                        <input id="konfirmasi2" type="checkbox" value="konfirmasi2" name="konfirmasi2" class="mt-0.5 size-5 shrink-0 rounded-md text-mw-blue @error('konfirmasi2') border-red-500 bg-red-100 @enderror" @if(old('konfirmasi2')) checked @endif>
+                        <span>
+                            <span class="block text-sm/6 font-medium text-mw-navy sm:text-[15px]/6">Dengan ini telah mengisi formulir penerimaan siswa baru dengan benar dan lengkap dan sesuai dengan data sebenarnya. <span class="font-bold text-mw-red">*</span></span>
+                            @error('konfirmasi2')
+                                <span class="spmb-error block"><span class="font-semibold">Perhatian!</span> Anda harus menyetujui ketentuan ini untuk melanjutkan.</span>
+                            @enderror
+                        </span>
+                    </label>
                 </div>
-                @error('konfirmasi1')
-                    <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Anda harus menyetujui ketentuan ini untuk melanjutkan.</p>
-                @enderror
-            </div>
-            <div class="col-span-1 konfirmasi-box rounded-lg p-2 transition">
-                <div class="flex">
-                    <div class="flex items-center me-4">
-                        <input id="konfirmasi2" type="checkbox" value="konfirmasi2" name="konfirmasi2" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft @error('konfirmasi2') border-red-500 bg-red-100 @enderror" @if(old('konfirmasi2')) checked @endif>
-                        <label for="konfirmasi2" class="select-none ms-2 text-sm font-medium text-heading">Dengan ini telah mengisi formulir penerimaan siswa baru dengan benar dan lengkap dan sesuai dengan data sebenarnya. <span class="text-red-600 font-bold">*</span></label>
-                    </div>
-                </div>
-                @error('konfirmasi2')
-                    <p class="mt-1 text-[12px] text-red-700"><span class="font-medium">Perhatian!</span> Anda harus menyetujui ketentuan ini untuk melanjutkan.</p>
-                @enderror
-            </div>
+            </section>
         </div>
+
         @if($status_pernyataan == 'aktif')
-            <div class="grid grid-cols-1 my-10 w-full md:w-[85%] px-10 md:px-0 md:mx-auto gap-5">
-                <div class="col-span-1">
-                    <button type="button" id="btn-lanjut-pernyataan" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-6 py-3.5 cursor-pointer shadow-lg inline-flex items-center gap-2 transition duration-200">
+            <div class="mx-auto max-w-5xl px-4 pt-4 pb-14 sm:pb-20 sm:px-6 lg:px-8 lg:pb-24">
+                <div class="spmb-section flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="max-w-md text-sm/6 text-mw-navy/70"><span class="font-bold text-mw-navy">Langkah Terakhir:</span> Sebelum pendaftaran berhasil dan akun (NIS & Password) diterbitkan, Anda wajib membaca dan menyetujui Surat Pernyataan.</p>
+                    <button type="button" id="btn-lanjut-pernyataan" class="spmb-btn-primary w-full shrink-0 sm:w-auto">
                         <span class="material-icons-round text-xl">assignment</span>
                         <span>Lanjut ke Surat Pernyataan</span>
-                        <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        <svg class="ml-1 hidden h-5 w-5 sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </button>
-                    <p class="text-xs text-gray-500 mt-2">Langkah Terakhir: Sebelum pendaftaran berhasil dan akun (NIS & Password) diterbitkan, Anda wajib membaca dan menyetujui Surat Pernyataan.</p>
                 </div>
             </div>
 
@@ -613,75 +312,75 @@
             <div id="raw-surat-pernyataan" class="hidden">{!! $surat_pernyataan !!}</div>
 
             {{-- Modal Surat Pernyataan SPMB --}}
-            <div id="modal-pernyataan" class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5" style="display: none;">
-                <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full flex flex-col max-h-[92vh] overflow-hidden my-auto" onclick="event.stopPropagation();">
+            <div id="modal-pernyataan" class="fixed inset-0 z-50 overflow-y-auto bg-mw-navy/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5" style="display: none;">
+                <div class="my-auto flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" onclick="event.stopPropagation();">
                     {{-- Modal Header --}}
-                    <div class="p-4 sm:p-5 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-4 border-b border-mw-navy/8 px-5 py-4 sm:px-6 sm:py-5">
                         <div>
-                            <h3 class="text-lg sm:text-xl font-bold text-gray-900">Surat Pernyataan Calon Peserta Didik Baru</h3>
-                            <p class="text-xs text-gray-600 mt-0.5">{{ $sekolah->nama }} &bull; Harap baca dan setujui pernyataan berikut</p>
+                            <h3 class="text-lg font-extrabold tracking-tight text-mw-navy sm:text-xl">Surat Pernyataan Calon Peserta Didik Baru</h3>
+                            <p class="mt-0.5 text-sm text-mw-navy/60">{{ $sekolah->nama }} &bull; Harap baca dan setujui pernyataan berikut</p>
                         </div>
-                        <button type="button" id="btn-close-modal-x" class="text-gray-400 hover:text-gray-700 rounded-lg p-1.5 inline-flex items-center cursor-pointer">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        <button type="button" id="btn-close-modal-x" class="inline-flex shrink-0 cursor-pointer items-center rounded-full p-2 text-mw-navy/50 hover:bg-mw-mist hover:text-mw-navy" aria-label="Tutup">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
                         </button>
                     </div>
 
                     {{-- Modal Body (Scrollable Statement Document) --}}
-                    <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white space-y-4">
-                        <div class="text-xs text-gray-500 italic mb-1 flex items-center gap-1">
-                            <span class="material-icons-round text-sm text-blue-500">info</span>
+                    <div class="flex-1 space-y-4 overflow-y-auto bg-white p-4 sm:p-6">
+                        <div class="mb-1 flex items-center gap-2 text-sm text-mw-navy/60">
+                            <span class="material-icons-round !text-[18px] text-mw-blue">info</span>
                             <span>Periksa kembali surat pernyataan berikut. Data pendaftar telah terisi secara otomatis sesuai input Anda.</span>
                         </div>
 
-                        <div id="preview-surat-container" class="p-5 sm:p-6 bg-slate-50 border border-slate-200 rounded-lg shadow-inner text-sm leading-relaxed text-gray-800 font-serif">
+                        <div id="preview-surat-container" class="rounded-2xl border border-mw-navy/10 bg-mw-mist p-5 font-serif text-sm leading-relaxed text-gray-800 sm:p-6">
                             {{-- JavaScript will render the parsed statement with student details here --}}
                         </div>
 
                         {{-- Form Agreement & Signatory Inputs --}}
-                        <div class="p-4 bg-blue-50/80 border border-blue-200 rounded-lg space-y-4 font-sans">
+                        <div class="space-y-4 rounded-2xl bg-mw-sky p-4 font-sans sm:p-5">
                             <div>
-                                <label for="nama_penyetuju" class="block text-sm font-bold text-gray-900 mb-1">
-                                    Nama Lengkap Penyetuju / Pencentang <span class="text-red-600">*</span>
+                                <label for="nama_penyetuju" class="spmb-label">
+                                    Nama Lengkap Penyetuju / Pencentang <span class="text-mw-red">*</span>
                                 </label>
-                                <input type="text" name="nama_penyetuju" id="nama_penyetuju" value="{{ old('nama_penyetuju') }}" placeholder="Contoh: Budi Santoso (Orang Tua / Wali / Calon Siswa)" class="block w-full py-2.5 px-3 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <input type="text" name="nama_penyetuju" id="nama_penyetuju" value="{{ old('nama_penyetuju') }}" placeholder="Contoh: Budi Santoso (Orang Tua / Wali / Calon Siswa)" class="spmb-input">
                                 @error('nama_penyetuju')
-                                    <p class="mt-1 text-xs text-red-700 font-medium">{{ $message }}</p>
+                                    <p class="spmb-error">{{ $message }}</p>
                                 @enderror
-                                <p class="text-[12px] text-gray-600 mt-1">Ketikkan nama lengkap Anda sebagai pihak yang menyatakan dan bertanggung jawab atas persetujuan ini.</p>
+                                <p class="mt-1.5 text-[13px] text-mw-navy/60">Ketikkan nama lengkap Anda sebagai pihak yang menyatakan dan bertanggung jawab atas persetujuan ini.</p>
                             </div>
 
-                            <div class="pt-3 border-t border-blue-200">
-                                <label class="flex items-start gap-3 cursor-pointer select-none">
-                                    <input type="checkbox" name="setuju_pernyataan" id="setuju_pernyataan" value="1" @if(old('setuju_pernyataan')) checked @endif class="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                                    <span class="text-xs sm:text-sm font-semibold text-gray-900 leading-snug">
+                            <div class="border-t border-mw-blue/15 pt-4">
+                                <label class="flex cursor-pointer select-none items-start gap-3 rounded-xl">
+                                    <input type="checkbox" name="setuju_pernyataan" id="setuju_pernyataan" value="1" @if(old('setuju_pernyataan')) checked @endif class="mt-0.5 size-5 shrink-0 rounded-md text-mw-blue">
+                                    <span class="text-sm font-semibold leading-snug text-mw-navy">
                                         Saya menyatakan telah membaca, memahami, dan MENYETUJUI seluruh isi surat pernyataan di atas secara sadar, jujur, dan tanpa paksaan dari pihak manapun.
                                     </span>
                                 </label>
                                 @error('setuju_pernyataan')
-                                    <p class="mt-1 text-xs text-red-700 font-medium">{{ $message }}</p>
+                                    <p class="spmb-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
                     </div>
 
                     {{-- Modal Footer --}}
-                    <div class="p-4 sm:p-5 border-t border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
-                        <button type="button" id="btn-tutup-modal" class="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg text-sm transition cursor-pointer">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-mw-navy/8 bg-mw-mist px-4 py-4 sm:px-6">
+                        <button type="button" id="btn-tutup-modal" class="cursor-pointer rounded-full border-[1.5px] border-mw-navy/20 bg-white px-5 py-2.5 text-sm font-semibold text-mw-navy transition hover:border-mw-navy/40">
                             &larr; Kembali ke Formulir
                         </button>
-                        <button type="button" id="btn-submit-final" class="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg text-sm shadow-md flex items-center gap-2 cursor-pointer transition">
+                        <button type="button" id="btn-submit-final" class="spmb-btn-primary !py-3 !text-sm">
                             <span>Setuju & Selesaikan Pendaftaran</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </button>
                     </div>
                 </div>
             </div>
         @else
-            <div class="grid grid-cols-1 my-10 w-full md:w-[85%] px-10 md:px-0 md:mx-auto gap-5">
-                <div class="col-span-1">
-                    <button type="submit" id="btn-submit-langsung" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-6 py-3.5 cursor-pointer shadow-lg inline-flex items-center gap-2 transition duration-200">
+            <div class="mx-auto max-w-5xl px-4 pt-4 pb-14 sm:pb-20 sm:px-6 lg:px-8 lg:pb-24">
+                <div class="spmb-section flex justify-end">
+                    <button type="submit" id="btn-submit-langsung" class="spmb-btn-primary w-full sm:w-auto">
                         <span>Daftar & Kirim Formulir Ke Sekolah</span>
-                        <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        <svg class="ml-1 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </button>
                 </div>
             </div>
@@ -691,15 +390,15 @@
 
     {{-- Modal Sukses Pendaftaran & Kredensial Akun Login (Muncul Tanpa Refresh Halaman) --}}
     <div id="modal-sukses-kredensial" class="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5" style="display: none;">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden my-auto border border-blue-200 animate-in fade-in zoom-in duration-200" onclick="event.stopPropagation();">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden my-auto animate-in fade-in zoom-in duration-200" onclick="event.stopPropagation();">
             {{-- Header --}}
-            <div class="p-5 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white flex items-center gap-3.5">
-                <div class="w-11 h-11 bg-white/20 rounded-full flex items-center justify-center shrink-0 shadow-inner">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            <div class="p-5 sm:px-6 bg-mw-navy text-white flex items-center gap-3.5">
+                <div class="w-11 h-11 bg-mw-gold text-mw-navy rounded-full flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                 </div>
                 <div>
-                    <h3 class="text-lg sm:text-xl font-bold leading-tight">Pendaftaran Berhasil!</h3>
-                    <p class="text-xs text-blue-100 mt-0.5">Akun Login Calon Siswa {{ $sekolah->nama }}</p>
+                    <h3 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Pendaftaran Berhasil!</h3>
+                    <p class="text-sm text-white/70 mt-0.5">Akun Login Calon Siswa {{ $sekolah->nama }}</p>
                 </div>
             </div>
 
@@ -718,7 +417,7 @@
                 </div>
 
                 {{-- KOTAK KREDENSIAL --}}
-                <div class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-xl space-y-3.5">
+                <div class="p-4 bg-mw-sky border border-mw-blue/20 rounded-2xl space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1 flex items-center justify-between">
                             <span>Username (NIS)</span>
@@ -763,12 +462,12 @@
             </div>
 
             {{-- Footer --}}
-            <div class="p-4 sm:p-5 border-t border-gray-200 bg-gray-50 flex flex-wrap items-center justify-end gap-3">
-                <a href="#" id="pop-btn-cetak" target="_blank" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-sm shadow-sm flex items-center gap-1.5 transition">
+            <div class="p-4 sm:p-5 border-t border-mw-navy/8 bg-mw-mist flex flex-wrap items-center justify-end gap-3">
+                <a href="#" id="pop-btn-cetak" target="_blank" class="px-5 py-2.5 bg-white border-[1.5px] border-mw-navy/20 hover:border-mw-navy/40 text-mw-navy font-semibold rounded-full text-sm flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     <span>Cetak Surat Pernyataan</span>
                 </a>
-                <a href="#" id="pop-btn-login" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm shadow-md flex items-center gap-2 transition">
+                <a href="#" id="pop-btn-login" class="px-5 py-2.5 bg-mw-blue hover:bg-mw-navy text-white font-bold rounded-full text-sm flex items-center gap-2 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                     <span>Masuk ke Halaman Login</span>
                 </a>
@@ -789,7 +488,7 @@
         .box-wajib-kosong {
             border: 2px solid #ef4444 !important;
             background-color: #fef2f2 !important;
-            border-radius: 0.5rem;
+            border-radius: 1rem;
         }
     </style>
 

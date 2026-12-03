@@ -4,22 +4,47 @@ namespace App\Http\Controllers;
 
 use App\Models\Berita;
 use App\Models\Sekolah;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class BeritaController extends Controller
 {
     /**
+     * Superadmin melihat semua berita; admin hanya berita unit sekolahnya sendiri.
+     * Unit diambil dari akun yang login, bukan dari isian form.
+     */
+    private function beritaUser(): Builder
+    {
+        $user = Auth::user();
+        $query = Berita::query();
+        if ($user->access !== 'superadmin') {
+            abort_if(empty($user->tingkat), 403, 'Akun admin belum terhubung ke unit sekolah.');
+            $query->where('tingkat', $user->tingkat);
+        }
+        return $query;
+    }
+
+    /**
+     * Hapus file gambar berita lama bila masih ada.
+     */
+    private function hapusGambar(?string $gambar): void
+    {
+        if (!$gambar) {
+            return;
+        }
+        $path = storage_path('app/public/berita/') . basename($gambar);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $user = Auth::user();
-        if ($user->access == "superadmin") {
-            $berita = Berita::with('sekolah')->orderBy('tanggal', 'DESC')->get();
-        } else {
-            $berita = Berita::with('sekolah')->where('tingkat', $user->tingkat)->orderBy('tanggal', 'DESC')->get();
-        }
+        $berita = $this->beritaUser()->with('sekolah')->orderBy('tanggal', 'DESC')->get();
         return view('berita.index', compact('berita'));
     }
 
@@ -39,22 +64,27 @@ class BeritaController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        $request->validate(
-            [
-                'gambar' => 'required|max:2048|mimes:png,jpg',
-                'judul' => 'required',
-                'isi' => 'required',
-                'tingkat' => 'required'
-            ],
-            [
-                'judul.required' => 'Judul Wajib Diisi',
-                'isi.required' => 'Isi Berita Wajib Diisi',
-                'tingkat.required' => 'Kategori Tingkat Wajib Diisi',
-                'gambar.required' => 'Gambar Wajib Diisi',
-                'gambar.max' => 'Gambar Harus Dibawah 2 MB',
-                'gambar.mimes' => 'Gambar Harus Berekstensi PNG dan JPG',
-            ]
-        );
+        $superadmin = $user->access === 'superadmin';
+        abort_if(!$superadmin && empty($user->tingkat), 403, 'Akun admin belum terhubung ke unit sekolah.');
+
+        $aturan = [
+            'gambar' => 'required|max:2048|mimes:png,jpg',
+            'judul' => 'required',
+            'isi' => 'required',
+        ];
+        // Kolom Tingkat hanya dipilih superadmin; admin otomatis memakai unit akunnya
+        if ($superadmin) {
+            $aturan['tingkat'] = 'required|exists:sekolah,uuid';
+        }
+        $request->validate($aturan, [
+            'judul.required' => 'Judul Wajib Diisi',
+            'isi.required' => 'Isi Berita Wajib Diisi',
+            'tingkat.required' => 'Kategori Tingkat Wajib Diisi',
+            'tingkat.exists' => 'Kategori Tingkat Tidak Ditemukan',
+            'gambar.required' => 'Gambar Wajib Diisi',
+            'gambar.max' => 'Gambar Harus Dibawah 2 MB',
+            'gambar.mimes' => 'Gambar Harus Berekstensi PNG dan JPG',
+        ]);
         $file = $request->file('gambar');
         $filename = $file->hashName();
         $file->storeAs('berita', $filename);
@@ -62,7 +92,7 @@ class BeritaController extends Controller
         Berita::create([
             'judul' => $request->judul,
             'isi' => $request->isi,
-            'tingkat' => $request->tingkat,
+            'tingkat' => $superadmin ? $request->tingkat : $user->tingkat,
             'tanggal' => date('Y-m-d H:i:s'),
             'gambar' => $filename,
             'author' => $user->name,
@@ -76,8 +106,8 @@ class BeritaController extends Controller
      */
     public function show(String $uuid)
     {
-        $berita = Berita::findOrFail($uuid);
-        $tingkat = $berita->sekolah->nama;
+        $berita = $this->beritaUser()->findOrFail($uuid);
+        $tingkat = $berita->sekolah->nama ?? '-';
 
         return response()->json([
             'success' => true,
@@ -91,7 +121,7 @@ class BeritaController extends Controller
      */
     public function edit(String $uuid)
     {
-        $berita = Berita::findOrFail($uuid);
+        $berita = $this->beritaUser()->findOrFail($uuid);
         $sekolah = Sekolah::all();
 
         return view('berita.edit', compact('berita', 'sekolah'));
@@ -102,7 +132,7 @@ class BeritaController extends Controller
      */
     public function update(Request $request, String $uuid)
     {
-        $berita = Berita::findOrFail($uuid);
+        $berita = $this->beritaUser()->findOrFail($uuid);
         $request->validate(
             [
                 'gambar' => 'max:2048|mimes:png,jpg',
@@ -117,8 +147,7 @@ class BeritaController extends Controller
             ]
         );
         if ($request->hasFile('gambar')) {
-            $oldPath = storage_path('app/public/berita/') . $berita->gambar;
-            unlink($oldPath);
+            $this->hapusGambar($berita->gambar);
             $file = $request->file('gambar');
             $filename = $file->hashName();
             $file->storeAs('berita', $filename);
@@ -134,7 +163,7 @@ class BeritaController extends Controller
                 'isi' => $request->isi,
             ]);
         }
-        return redirect()->route('berita.index')->with(['success' => 'Berita Berhasil Ditambah']);
+        return redirect()->route('berita.index')->with(['success' => 'Berita Berhasil Diubah']);
     }
 
     /**
@@ -142,9 +171,8 @@ class BeritaController extends Controller
      */
     public function destroy(String $uuid)
     {
-        $berita = Berita::findOrFail($uuid);
-        $oldPath = storage_path('app/public/berita/') . $berita->gambar;
-        unlink($oldPath);
+        $berita = $this->beritaUser()->findOrFail($uuid);
+        $this->hapusGambar($berita->gambar);
 
         $berita->delete();
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\SpmbHelper;
 use App\Models\Berita;
+use App\Models\Lowongan;
 use App\Models\Sekolah;
 use App\Models\spmb;
 use App\Models\spmbSettings;
@@ -23,7 +24,7 @@ class HomeController extends Controller
     public function profile(String $tingkat)
     {
         $toUpper = strtoupper($tingkat);
-        $sekolah = Sekolah::with('profile')->where('kode', $toUpper)->first();
+        $sekolah = Sekolah::with('profile')->where('kode', $toUpper)->firstOrFail();
         $berita = Berita::where('tingkat', $sekolah->uuid)->orderBy('tanggal', 'DESC')->get();
 
         return view('home.profile', compact('sekolah', 'berita'));
@@ -46,6 +47,30 @@ class HomeController extends Controller
 
         return view('home.berita.show', compact('berita'));
     }
+
+    /**
+     * Kontak - alamat, telepon & email tiap unit sekolah (data dari menu Sekolah di panel admin)
+     */
+    public function kontak()
+    {
+        $urutan = ['KBTK', 'SD', 'SMP', 'SMA', 'SMK', 'KBTKBC', 'SDBC', 'SMPBC'];
+        $sekolah = Sekolah::all()->sortBy(function ($item) use ($urutan) {
+            $posisi = array_search($item->kode, $urutan);
+            return $posisi === false ? count($urutan) : $posisi;
+        })->values();
+
+        return view('home.kontak.index', compact('sekolah'));
+    }
+
+    /**
+     * Lowongan Kerja - hanya yang berstatus dibuka dan belum lewat batas lamaran
+     */
+    public function lowongan()
+    {
+        $lowongan = Lowongan::terbuka()->with('sekolah')->latest()->get();
+
+        return view('home.lowongan.index', compact('lowongan'));
+    }
     /**
      * SPMB Index
      */
@@ -58,7 +83,7 @@ class HomeController extends Controller
      */
     public function spmbSekolah(String $sekolah) {
         $toUpper = strtoupper($sekolah);
-        $sekolah = Sekolah::where('kode', $toUpper)->first();
+        $sekolah = Sekolah::where('kode', $toUpper)->firstOrFail();
         $spmbSetting = spmbSettings::where([
             ['id_sekolah','=',$sekolah->uuid],
             ['jenis','=','informasi_spmb']
@@ -80,9 +105,9 @@ class HomeController extends Controller
 
     public function spmbDaftar(String $sekolah) {
         $toUpper = strtoupper($sekolah);
-        $sekolah = Sekolah::where('kode', $toUpper)->first();
+        $sekolah = Sekolah::where('kode', $toUpper)->firstOrFail();
         $spmbFormulir = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','formulir_spmb']])->first();
-        $formulir = unserialize($spmbFormulir->nilai);
+        $formulir = $spmbFormulir ? (unserialize($spmbFormulir->nilai) ?: []) : [];
 
         $spmbStatus = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','status']])->first();
         if($spmbStatus != null) {
@@ -120,7 +145,7 @@ class HomeController extends Controller
             ['id_sekolah','=',$sekolah->uuid],
             ['jenis','=','formulir_spmb']
         ])->first();
-        $formulir = unserialize($formulir_spmb->nilai);
+        $formulir = $formulir_spmb ? (unserialize($formulir_spmb->nilai) ?: []) : [];
         $array_wajib = array('nama','jk','agama','alamat','nisn','tempat_lahir','tanggal_lahir','no_handphone','no_whatsapp','email','tinggi_badan','berat_badan','whatsapp_ortu','alamat','rt_rw','kelurahan','kecamatan','kabupaten','provinsi','tinggal_dengan','jarak','transportasi','regis_akte','nik','anak_ke','dari_ke','sekolah_asal','jenis_pendaftaran');
 
         $array_validate = array();
@@ -250,7 +275,7 @@ class HomeController extends Controller
 
     public function spmbStatus(String $sekolah) {
         $toUpper = strtoupper($sekolah);
-        $sekolah = Sekolah::where('kode', $toUpper)->first();
+        $sekolah = Sekolah::where('kode', $toUpper)->firstOrFail();
         $spmb_siswa = spmb::where('id_sekolah',$sekolah->uuid)->orderBy('created_at','desc')->get();
         $spmb_berkas = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','berkas_spmb']])->first();
 

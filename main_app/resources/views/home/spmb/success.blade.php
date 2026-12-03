@@ -42,21 +42,7 @@
         }
     </style>
 
-    <div id="first-div" class="no-print flex items-center justify-between p-0 m-0 top-0 left-0 w-auto overflow-x-hidden header-besar">
-        <div class="w-screen">
-            <div class="relative h-[500] w-screen bg-black/50">
-                <img class="w-screen h-[500] background-horizontalscroll object-cover brightness-75" src="{{ Vite::asset('resources/images/header/spmb.png') }}"/>
-                <div class="absolute w-screen h-full top-0 text-white pt-10 pb-10 md:ps-20">
-                    <div class="flex sm:inline-flex items-center justify-center sm:items-center h-full flex-wrap">
-                        <div class="text-place sm:ms-10 text-center sm:text-left">
-                            <p class="text-4xl md:text-8xl font-bold">SPMB {{$sekolah->kode}}</p>
-                            <h1 class="text-lg/10 md:text-2xl/15 font-bold">Sistem Penerimaan Siswa Baru</h1>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-page-banner class="no-print" :image="Vite::asset('resources/images/header/spmb.png')" img-class="background-horizontalscroll" :title="'SPMB '.$sekolah->kode" subtitle="Sistem Penerimaan Siswa Baru" />
 
     <div class="flex justify-center items-center w-[95%] my-12 md:my-16 md:w-[85%] lg:w-[75%] mx-auto px-4 sm:px-8 md:px-12 flex-wrap text-center py-10 md:py-14 border border-slate-200 bg-white rounded-3xl shadow-2xl print-card">
         {{-- Success Icon & Header --}}
@@ -193,11 +179,7 @@
         @endif
     </div>
 
-    <div class="long-horizontal-wrapper flex justify-center items-center no-print">
-        <div class="h-[200px] w-full">
-            <img class="w-screen h-[300px] long-horizontal object-cover" src="{{ Vite::asset('resources/images/spmb/all_spmb_student.svg') }}"/>
-        </div>
-    </div>
+    <x-spmb-strip class="no-print" />
 
     <script>
         function salinKredensial(inputId, btn) {

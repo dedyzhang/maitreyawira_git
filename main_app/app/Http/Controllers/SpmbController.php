@@ -73,7 +73,7 @@ class SpmbController extends Controller
             $mode_pendaftaran = '';
         }
         if($formulir_spmb != null && $formulir_spmb->count() > 0) {
-            $formulir = unserialize($formulir_spmb->nilai);
+            $formulir = $formulir_spmb ? (unserialize($formulir_spmb->nilai) ?: []) : [];
         } else {
             $formulir = array();
         }
@@ -397,8 +397,9 @@ class SpmbController extends Controller
         $find = current(array_filter($berkas_terupload,function($item) use ($nama_berkas) {
             return $item['nama_berkas'] == $nama_berkas;
         }));
-        $old_path = Storage::path($find['lokasi_berkas']);
-        unlink($old_path);
+        if ($find && !empty($find['lokasi_berkas'])) {
+            Storage::delete($find['lokasi_berkas']);
+        }
 
         $result = array_filter($berkas_terupload,function($item) use ($nama_berkas) {
             return $item['nama_berkas'] != $nama_berkas;
@@ -414,7 +415,9 @@ class SpmbController extends Controller
                 'dokumen' => ''
             ]);
             $filepath = Storage::path('spmb/'.$sekolah->kode.'/'.$spmb_siswa->nis);
-            rmdir($filepath);
+            if (is_dir($filepath) && count(scandir($filepath)) === 2) {
+                rmdir($filepath);
+            }
         }
 
         return response()->json(['success' => "Sukses"]);
@@ -426,7 +429,7 @@ class SpmbController extends Controller
     public function spmbDaftar(String $uuid) {
         $sekolah = Sekolah::findOrFail($uuid);
         $spmbFormulir = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','formulir_spmb']])->first();
-        $formulir = unserialize($spmbFormulir->nilai);
+        $formulir = $spmbFormulir ? (unserialize($spmbFormulir->nilai) ?: []) : [];
 
         $spmbStatus = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','status']])->first();
         if($spmbStatus != null) {
@@ -449,7 +452,7 @@ class SpmbController extends Controller
             ['id_sekolah','=',$sekolah->uuid],
             ['jenis','=','formulir_spmb']
         ])->first();
-        $formulir = unserialize($formulir_spmb->nilai);
+        $formulir = $formulir_spmb ? (unserialize($formulir_spmb->nilai) ?: []) : [];
         $array_wajib = array('nama','jk','agama','alamat','nisn','tempat_lahir','tanggal_lahir','no_handphone','no_whatsapp','email','tinggi_badan','berat_badan','whatsapp_ortu','alamat','rt_rw','kelurahan','kecamatan','kabupaten','provinsi','tinggal_dengan','jarak','transportasi','regis_akte','nik','anak_ke','dari_ke','sekolah_asal','jenis_pendaftaran');
 
         $array_validate = array();
@@ -513,7 +516,7 @@ class SpmbController extends Controller
         $siswa = spmb::findOrFail($uuid);
         $sekolah = Sekolah::findOrFail($siswa->id_sekolah);
         $spmbFormulir = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','formulir_spmb']])->first();
-        $formulir = unserialize($spmbFormulir->nilai);
+        $formulir = $spmbFormulir ? (unserialize($spmbFormulir->nilai) ?: []) : [];
 
         $spmbStatus = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','status']])->first();
         if($spmbStatus != null) {
@@ -539,7 +542,7 @@ class SpmbController extends Controller
             ['id_sekolah','=',$sekolah->uuid],
             ['jenis','=','formulir_spmb']
         ])->first();
-        $formulir = unserialize($formulir_spmb->nilai);
+        $formulir = $formulir_spmb ? (unserialize($formulir_spmb->nilai) ?: []) : [];
         $array_wajib = array('nama','jk','agama','alamat','nisn','tempat_lahir','tanggal_lahir','no_handphone','no_whatsapp','email','tinggi_badan','berat_badan','whatsapp_ortu','alamat','rt_rw','kelurahan','kecamatan','kabupaten','provinsi','tinggal_dengan','jarak','transportasi','regis_akte','nik','anak_ke','dari_ke','sekolah_asal','jenis_pendaftaran');
 
         $array_validate = array();
@@ -579,12 +582,16 @@ class SpmbController extends Controller
             $dokumen = unserialize($siswa->dokumen);
             foreach($dokumen as $key => $item) {
                 $old_path = Storage::path($item['lokasi_berkas']);
-                unlink($old_path);
+                if (is_file($old_path)) {
+                    unlink($old_path);
+                }
             }
             $filepath = Storage::path('spmb/'.$sekolah->kode.'/'.$siswa->nis);
-            rmdir($filepath);
+            if (is_dir($filepath) && count(scandir($filepath)) === 2) {
+                rmdir($filepath);
+            }
         }
-        $user->delete();
+        $user?->delete();
         $siswa->delete();
     }
     //Buat Informasi SPMB
@@ -772,6 +779,8 @@ class SpmbController extends Controller
 
     public function spmbHasilUpdate(String $uuid, Request $request) {
         $spmb_siswa = spmb::findOrFail($uuid);
+        // Hanya kolom yang memang bisa diedit di halaman Hasil SPMB
+        $request->validate(['jenis' => 'required|in:status,bank,VA,biaya,keterangan']);
         $jenis = $request->jenis;
         $spmb_siswa->update([
             $jenis => $request->nilai
@@ -1066,8 +1075,9 @@ class SpmbController extends Controller
         $find = current(array_filter($berkas_terupload,function($item) use ($nama_berkas) {
             return $item['nama_berkas'] == $nama_berkas;
         }));
-        $old_path = Storage::path($find['lokasi_berkas']);
-        unlink($old_path);
+        if ($find && !empty($find['lokasi_berkas'])) {
+            Storage::delete($find['lokasi_berkas']);
+        }
 
         $result = array_filter($berkas_terupload,function($item) use ($nama_berkas) {
             return $item['nama_berkas'] != $nama_berkas;
@@ -1083,7 +1093,9 @@ class SpmbController extends Controller
                 'dokumen' => ''
             ]);
             $filepath = Storage::path('spmb/'.$sekolah->kode.'/'.$user->username);
-            rmdir($filepath);
+            if (is_dir($filepath) && count(scandir($filepath)) === 2) {
+                rmdir($filepath);
+            }
         }
 
         return response()->json(['success' => "Sukses"]);
@@ -1103,7 +1115,8 @@ class SpmbController extends Controller
      * Cetak Kartu SPMB Siswa
      */
     public function cetakHasilSiswa(String $uuid) {
-        $spmb_siswa = spmb::findOrFail($uuid);
+        // Siswa hanya boleh mencetak kartu hasil miliknya sendiri
+        $spmb_siswa = spmb::where('uuid', $uuid)->where('nis', Auth::user()->username)->firstOrFail();
         $sekolah = Sekolah::findOrFail($spmb_siswa->id_sekolah);
         $biodata = unserialize($spmb_siswa->biodata);
         $deskripsi_hasil = spmbSettings::where([['id_sekolah','=',$sekolah->uuid],['jenis','=','deskripsi_hasil_spmb']])->first();

@@ -1,45 +1,31 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">SPMB {{$sekolah->kode}}</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur data SPMB</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
-
+    <div class="admin-card">
+        <h1 class="admin-title">Informasi SPMB {{$sekolah->kode}}</h1>
+        <p class="admin-subtitle">Masukkan Informasi SPMB yang lengkap untuk ditampilkan dihalaman depan website Sekolah</p>
     </div>
     @if(session('success'))
-        <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
-            <div id="alert-1" class="flex items-center p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 mt-3" role="alert">
-                <svg class="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span class="sr-only">Info</span>
-                <div>
-                    <span class="font-medium">Sukses!</span> {!! session('success') !!}
-                </div>
-                
-            </div>
+        <div class="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="alert">
+            <span class="material-icons-round !text-[20px] text-emerald-500" aria-hidden="true">check_circle</span>
+            <p><span class="font-bold">Sukses!</span> {!! session('success') !!}</p>
         </div>
     @endif
-    <div class="p-4 bg-white rounded-lg shadow-md mt-5">
-        <div class="grid grid-cols-1">
-            <div class="col-span-1">
-                <p>Masukkan Informasi SPMB yang lengkap untuk ditampilkan dihalaman depan website Sekolah</p>
+    <div class="admin-card mt-5">
+        <form action="{{ route('spmb.informasi.store',$sekolah->uuid) }}" method="POST">
+            @csrf
+            <div class="form-group">
+                <label for="textarea-tinymce" @class(['spmb-label', 'is-error' => $errors->has('isi')])>Informasi SPMB</label>
+                <textarea id="textarea-tinymce" name="isi" rows="30">{{old('isi',$isi)}}</textarea>
+                @error('isi')
+                    <p class="spmb-error"><span class="font-semibold">Perhatian!</span> {{ $message }}</p>
+                @enderror
             </div>
-            <form action="{{ route('spmb.informasi.store',$sekolah->uuid) }}" method="POST">
-                @csrf
-                <div class="col-span-1 mt-3">
-                    <label for="isi" class="block text-sm mb-2">Informasi SPMB</label>
-                    <textarea id="textarea-tinymce" name="isi" id="isi" rows="30">{{old('isi',$isi)}}</textarea>
-                    @error('isi')
-                        <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> {{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="col-span-1 mt-3">
-                    <button type="submit" class="w-full sm:w-auto rounded-lg bg-blue-500 text-white hover:bg-blue-800 px-2 py-1.5 cursor-pointer">Tambahkan Informasi</button>
-                </div>
-            </form>
-        </div>
+            <div class="admin-actions mt-5 border-t border-mw-navy/8 pt-5">
+                <button type="submit" class="admin-btn"><span class="material-icons-round !text-[18px]" aria-hidden="true">save</span>Simpan Informasi</button>
+                <a href="{{ route('home.spmb.sekolah', strtolower($sekolah->kode)) }}" target="_blank" rel="noopener" class="admin-btn-ghost"><span class="material-icons-round !text-[18px]" aria-hidden="true">open_in_new</span>Lihat di Website</a>
+            </div>
+        </form>
     </div>
     <script type="text/javascript">
         var urlUpload = "route('spmb.informasi.upload',':id')";

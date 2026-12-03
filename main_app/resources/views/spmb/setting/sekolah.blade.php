@@ -1,10 +1,10 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">SETTINGS SPMB</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur data dan Konfigurasi SPMB</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
+    <div class="admin-card">
+        <h1 class="admin-title">SETTINGS SPMB</h1>
+        <p class="admin-subtitle">Halaman untuk mengatur data dan Konfigurasi SPMB</p>
+        <div class="admin-divider"></div>
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
             @foreach ($sekolah as $item)
                 <div class="flex">

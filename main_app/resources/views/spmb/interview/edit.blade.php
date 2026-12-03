@@ -1,29 +1,29 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">INTERVIEW SPMB {{$sekolah->kode}}</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur Interview Siswa SPMB</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
-        <div class="mt-10">
-            <a class="button-d bg-green-400 hover:bg-green-600 focus:ring-green-400 w-full block sm:inline sm:w-auto mb-1" href="{{ route('spmb.cetak.siswa',$sekolah->uuid) }}">Cetak Daftar Siswa</a>
+    @php $biodataSiswa = @unserialize($siswa->biodata) ?: []; @endphp
+    <div class="admin-card">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="admin-title">Interview SPMB {{ $sekolah->kode }}</h1>
+                <p class="admin-subtitle">Isi jawaban interview untuk {{ $biodataSiswa['nama'] ?? 'calon siswa' }} (NIS {{ $siswa->nis }}). Semua pertanyaan wajib dijawab.</p>
+            </div>
+            <a class="admin-btn-ghost" href="{{ route('spmb.cetak.siswa',$sekolah->uuid) }}"><span class="material-icons-round !text-[18px]" aria-hidden="true">print</span>Cetak Daftar Siswa</a>
         </div>
     </div>
     @if(session('success'))
-        <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
-            <div id="alert-1" class="flex items-center p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 mt-3" role="alert">
-                <svg class="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span class="sr-only">Info</span>
-                <div>
-                    <span class="font-medium">Sukses!</span> {!! session('success') !!}
-                </div>
-                
-            </div>
+        <div class="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="alert">
+            <span class="material-icons-round !text-[20px] text-emerald-500" aria-hidden="true">check_circle</span>
+            <p><span class="font-bold">Sukses!</span> {!! session('success') !!}</p>
         </div>
     @endif
-    <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
+    <div class="admin-card mt-5">
+        @if (empty($kuestioner_array))
+            <div class="rounded-2xl border border-dashed border-mw-navy/15 bg-mw-mist px-6 py-10 text-center text-sm text-mw-navy/60">
+                Belum ada pertanyaan interview. Tambahkan melalui menu Setting SPMB.
+            </div>
+        @endif
+        <ol class="space-y-4">
         @foreach($kuestioner_array as $item)
             @php
                 if($jawaban && count($jawaban) > 0) {
@@ -34,62 +34,54 @@
                     $jawaban_filter = null;
                 }
             @endphp
-            @switch($item['jenis'])
-                @case('teks')
-                    <div class="mb-2 mt-2" data-id="{{ $item['id_kuestioner'] }}">
-                        <p class="soal_kuestioner">{{$item['kuestioner']}}</p>
-                        <div class="mt-1">
-                            <input type="text" name="jawaban_{{ $item['id_kuestioner'] }}" id="jawaban_{{ $item['id_kuestioner'] }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" value="{{ isset($jawaban_filter) && $jawaban_filter != null ? $jawaban_filter['jawaban'] : '' }}">
+            <li class="rounded-2xl bg-mw-mist/60 p-4 ring-1 ring-mw-navy/8 sm:p-5" data-id="{{ $item['id_kuestioner'] }}">
+                <div class="flex items-start gap-3">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-extrabold text-mw-blue ring-1 ring-mw-navy/10">{{ $loop->iteration }}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="soal_kuestioner pt-1 font-bold text-mw-navy">{{$item['kuestioner']}}</p>
+                        <div class="mt-3">
+                            @switch($item['jenis'])
+                                @case('teks')
+                                    <input type="text" name="jawaban_{{ $item['id_kuestioner'] }}" id="jawaban_{{ $item['id_kuestioner'] }}" class="spmb-input" placeholder="Tulis jawaban" value="{{ isset($jawaban_filter) && $jawaban_filter != null ? $jawaban_filter['jawaban'] : '' }}">
+                                    @break
+                                @case('longteks')
+                                    <textarea name="jawaban_{{ $item['id_kuestioner'] }}" id="jawaban_{{ $item['id_kuestioner'] }}" class="spmb-input" rows="3" placeholder="Tulis jawaban">{{ isset($jawaban_filter) && $jawaban_filter != null ? $jawaban_filter['jawaban'] : '' }}</textarea>
+                                    @break
+                                @case('option')
+                                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                        @foreach($item['opsi'] as $elem)
+                                            <label for="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" class="choice-pill">
+                                                <input id="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" type="radio" value="{{$elem}}" name="opsi_{{$item['id_kuestioner']}}" class="text-mw-blue" {{ isset($jawaban_filter) && $jawaban_filter != null && $jawaban_filter['jawaban'] == $elem ? 'checked' : '' }}>
+                                                <span class="text-sm">{{$elem}}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    @break
+                                @case('checkbox')
+                                    @php
+                                        $jawaban_checkbox = (isset($jawaban_filter) && $jawaban_filter != null) ? $jawaban_filter['jawaban'] : [];
+                                    @endphp
+                                    <p class="-mt-1 mb-2 text-[13px] text-mw-navy/55">Boleh memilih lebih dari satu.</p>
+                                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                        @foreach($item['opsi'] as $elem)
+                                            <label for="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" class="choice-pill">
+                                                <input id="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" type="checkbox" value="{{$elem}}" name="opsi_{{$item['id_kuestioner']}}" class="rounded text-mw-blue" {{ isset($jawaban_checkbox) && in_array($elem,$jawaban_checkbox) ? 'checked' : '' }}>
+                                                <span class="text-sm">{{$elem}}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    @break
+                                @default
+                            @endswitch
                         </div>
                     </div>
-                    @break
-                @case('longteks')
-                    <div class="mb-2 mt-2" data-id="{{ $item['id_kuestioner'] }}">
-                        <p class="soal_kuestioner">{{$item['kuestioner']}}</p>
-                        <div class="mt-1">
-                            <textarea type="text" name="jawaban_{{ $item['id_kuestioner'] }}" id="jawaban_{{ $item['id_kuestioner'] }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ isset($jawaban_filter) && $jawaban_filter != null ? $jawaban_filter['jawaban'] : '' }}
-                            </textarea>
-                        </div>
-                    </div>
-                    @break
-                @case('option')
-                    <div class="mb-2 mt-2" data-id="{{ $item['id_kuestioner'] }}">
-                        <p class="soal_kuestioner">{{$item['kuestioner']}}</p>
-                        <div class="mt-1 block">
-                            @foreach($item['opsi'] as $elem)
-                                <div class="block items-center me-4 mb-2 w-full">
-                                    <input id="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" type="radio" value="{{$elem}}" name="opsi_{{$item['id_kuestioner']}}" class="w-4 h-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium rounded-full checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle border border-default appearance-none" {{ isset($jawaban_filter) && $jawaban_filter != null && $jawaban_filter['jawaban'] == $elem ? 'checked' : '' }}>
-                                    <label for="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" class="select-none ms-2 text-sm font-medium text-heading">{{$elem}}</label>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                    @break
-                @case('checkbox')
-                    @php
-                        if(isset($jawaban_filter) && $jawaban_filter != null) {
-                            $jawaban_checkbox = $jawaban_filter['jawaban'];
-                        } else {
-                            $jawaban_checkbox = [];
-                        }
-                    @endphp
-                    <div class="mb-2 mt-2" data-id="{{ $item['id_kuestioner'] }}">
-                        <p class="soal_kuestioner">{{$item['kuestioner']}}</p>
-                        <div class="mt-1 block">
-                            @foreach($item['opsi'] as $elem)
-                                <div class="block items-center me-4 mb-2 w-full">
-                                    <input id="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" type="checkbox" value="{{$elem}}" name="opsi_{{$item['id_kuestioner']}}" class="w-4 h-4 text-neutral-primary border-default-medium bg-neutral-secondary-medium checked:border-brand focus:ring-2 focus:outline-none focus:ring-brand-subtle border border-default appearance-none" {{ isset($jawaban_checkbox) && in_array($elem,$jawaban_checkbox) ? 'checked' : '' }}>
-                                    <label for="opsi_{{$item['id_kuestioner']."_".$loop->iteration}}" class="select-none ms-2 text-sm font-medium text-heading">{{$elem}}</label>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                    @break
-                @default      
-            @endswitch
+                </div>
+            </li>
         @endforeach
-        <div class="mt-4 mb-1">
-            <button class="button-d bg-blue-600 hover:bg-blue-800 focus:ring-blue-400 w-full block sm:inline sm:w-auto mb-1 text-white cursor-pointer" id="simpan_interview" data-sekolah="{{ $sekolah->uuid }}" data-siswa="{{ $siswa->uuid }}">Simpan Jawaban Interview</button>
+        </ol>
+        <div class="admin-actions mt-6 border-t border-mw-navy/8 pt-5">
+            <button type="button" class="admin-btn" id="simpan_interview" data-sekolah="{{ $sekolah->uuid }}" data-siswa="{{ $siswa->uuid }}"><span class="material-icons-round !text-[18px]" aria-hidden="true">save</span>Simpan Jawaban Interview</button>
+            <a href="{{ route('spmb.interview.show', $sekolah->uuid) }}" class="admin-btn-ghost">Batal</a>
         </div>
     </div>
     <script type="module">

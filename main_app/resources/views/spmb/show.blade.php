@@ -1,17 +1,17 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">SPMB {{$sekolah->kode}}</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur data SPMB</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
-        <div class="mt-10">
-            <a class="button-d bg-blue-400 hover:bg-blue-600 focus:ring-blue-400 w-full block sm:inline sm:w-auto mb-1" href="{{ route('spmb.daftar',$sekolah->uuid) }}">Tambah Siswa</a>
-            <a class="button-d bg-green-400 hover:bg-green-600 focus:ring-green-400 w-full block sm:inline sm:w-auto mb-1" href="{{ route('spmb.cetak.siswa',$sekolah->uuid) }}">Cetak Daftar Siswa</a>
+    <div class="admin-card">
+        <h1 class="admin-title">SPMB {{$sekolah->kode}}</h1>
+        <p class="admin-subtitle">Halaman untuk mengatur data SPMB</p>
+        <div class="admin-divider"></div>
+        <div class="mt-6 flex flex-wrap gap-2">
+            <a class="admin-btn" href="{{ route('spmb.daftar',$sekolah->uuid) }}"><span class="material-icons-round !text-[18px]" aria-hidden="true">person_add</span>Tambah Siswa</a>
+            <a class="admin-btn-ghost" href="{{ route('spmb.cetak.siswa',$sekolah->uuid) }}"><span class="material-icons-round !text-[18px]" aria-hidden="true">print</span>Cetak Daftar Siswa</a>
         </div>
     </div>
     @if(session('success'))
-        <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
+        <div class="admin-card mt-5">
             <div id="alert-1" class="flex items-center p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 mt-3" role="alert">
                 <svg class="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
@@ -24,7 +24,7 @@
             </div>
         </div>
     @endif
-    <div class="p-4 mt-5 bg-white rounded-lg shadow-md">
+    <div class="admin-card mt-5">
         <div class="relative overflow-x-auto">
             <table class="w-full text-sm text-gray-500 text-left rtl:text-right text-gray-500" id="table-sekolah">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-50">

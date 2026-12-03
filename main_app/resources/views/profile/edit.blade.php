@@ -1,333 +1,128 @@
 @extends('layouts.main')
 
 @section('container')
-    <div class="p-4 bg-white rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold">Data Profile Sekolah</h1>
-        <p class="text-gray-600 italic">Halaman untuk mengatur Profile Sekolah Naungan</p>
-        <div class="border-b border-b-gray-300 mt-3"></div>
-        {{-- Add your dashboard content here --}}
-        @php
-            if($sekolah->profile != null && $sekolah->profile->jumlah_siswa != null) {
-                $jumlah_siswa = unserialize($sekolah->profile->jumlah_siswa);
-                $jumlah_siswa_perempuan = $jumlah_siswa['p'];
-                $jumlah_siswa_laki = $jumlah_siswa['l'];
-            }
-            if($sekolah->profile != null && $sekolah->profile->jumlah_guru != null) {
-                $jumlah_guru = unserialize($sekolah->profile->jumlah_guru);
-                $jumlah_guru_perempuan = $jumlah_guru['p'];
-                $jumlah_guru_laki = $jumlah_guru['l'];
-            }
-            if($sekolah->profile != null && $sekolah->profile->pendik_akhir_guru != null) {
-                $pendik_akhir_guru = unserialize($sekolah->profile->pendik_akhir_guru);
-                $pendik_akhir_smp = $pendik_akhir_guru['smp'];
-                $pendik_akhir_sma = $pendik_akhir_guru['sma'];
-                $pendik_akhir_s1 = $pendik_akhir_guru['s1'];
-                $pendik_akhir_s2 = $pendik_akhir_guru['s2'];
-            }
-            if($sekolah->profile != null && $sekolah->profile->prestasi_akademik != null) {
-                $prestasi_akademik = unserialize($sekolah->profile->prestasi_akademik);
-                $prestasi_akademik_kota = $prestasi_akademik['kota'];
-                $prestasi_akademik_provinsi = $prestasi_akademik['provinsi'];
-                $prestasi_akademik_nasional = $prestasi_akademik['nasional'];
-            }
-            if($sekolah->profile != null && $sekolah->profile->prestasi_non_akademik != null) {
-                $prestasi_non_akademik = unserialize($sekolah->profile->prestasi_non_akademik);
-                $prestasi_non_akademik_kota = $prestasi_non_akademik['kota'];
-                $prestasi_non_akademik_provinsi = $prestasi_non_akademik['provinsi'];
-                $prestasi_non_akademik_nasional = $prestasi_non_akademik['nasional'];
-            }
+    @php
+        $profil = $sekolah->profile;
+        $urai = fn ($kolom) => ($profil && $profil->{$kolom} != null) ? unserialize($profil->{$kolom}) : [];
+        $jumlah_siswa = $urai('jumlah_siswa');
+        $jumlah_guru = $urai('jumlah_guru');
+        $pendik_akhir_guru = $urai('pendik_akhir_guru');
+        $prestasi_akademik = $urai('prestasi_akademik');
+        $prestasi_non_akademik = $urai('prestasi_non_akademik');
+        $opsiAkreditasi = ['A' => 'A', 'B' => 'B', 'C' => 'C', 'D' => 'D'];
+        $noImage = Vite::asset('resources/images/no_image.jpg');
+    @endphp
 
-        @endphp
-        <div class="mt-5">
-            <p class="text-md font-bold">Form Edit Profile Sekolah</p>
-            <form method="post" action="{{ route('profile.update', $sekolah->uuid) }}" enctype="multipart/form-data">
-                @method('put')
-                @csrf
-                <div class="grid grid-cols-4 sm:grid-cols-4 mt-5 gap-2">
-                    <div class="mb-2 col-span-4">
-                        <label for="nama" class="block text-sm mb-2">Nama Sekolah</label>
-                        <input type="text" id="nama" name="nama" class="bg-gray-200 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 rounded-lg" placeholder="Masukkan Nama Sekolah" value="{{ old('nama',$sekolah->nama) }}" disabled />
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="nss" class="block text-sm mb-2">NSS Sekolah </label>
-                        <input type="number" id="nss" name="nss" class="@error('nss') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan nss Sekolah" value="{{ old('nss',$sekolah->profile->nss ?? '' ) }}" />
-                        @error('nss')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="npsn" class="block text-sm mb-2">Nomor Pokok Sekolah Nasional (NPSN) </label>
-                        <input type="number" id="npsn" name="npsn" class="@error('npsn') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan npsn Sekolah" value="{{ old('npsn',$sekolah->profile->npsn ?? '' ) }}" />
-                        @error('npsn')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        <label for="alamat" class="block text-sm mb-2">Alamat Sekolah</label>
-                        <textarea id="alamat" name="alamat" class="@error('alamat') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Alamat Sekolah" rows="3">{{ old('alamat',$sekolah->alamat) }}</textarea>
-                        @error('alamat')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="kelurahan" class="block text-sm mb-2">Kelurahan </label>
-                        <input type="text" id="kelurahan" name="kelurahan" class="@error('kelurahan') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan kelurahan Sekolah" value="{{ old('kelurahan',$sekolah->profile->alamat_kelurahan ?? '' ) }}" />
-                        @error('kelurahan')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="kecamatan" class="block text-sm mb-2">Kecamatan </label>
-                        <input type="text" id="kecamatan" name="kecamatan" class="@error('kecamatan') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan kecamatan Sekolah" value="{{ old('kecamatan',$sekolah->profile->alamat_kecamatan ?? '' ) }}" />
-                        @error('kecamatan')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="kota" class="block text-sm mb-2">Kota </label>
-                        <input type="text" id="kota" name="kota" class="@error('kota') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan kota Sekolah" value="{{ old('kota',$sekolah->profile->alamat_kota ?? '' ) }}" />
-                        @error('kota')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="provinsi" class="block text-sm mb-2">Provinsi </label>
-                        <input type="text" id="provinsi" name="provinsi" class="@error('provinsi') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan provinsi Sekolah" value="{{ old('provinsi',$sekolah->profile->alamat_provinsi ?? '' ) }}" />
-                        @error('provinsi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="kode_pos" class="block text-sm mb-2">Kode Pos </label>
-                        <input type="text" id="kode_pos" name="kode_pos" class="@error('kode_pos') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Kode Pos Sekolah" value="{{ old('kode_pos',$sekolah->profile->alamat_kode_pos ?? '' ) }}" />
-                        @error('kode_pos')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-4">
-                        <label for="maps" class="block text-sm mb-2">IFrame Peta Lokasi Sekolah </label>
-                        <input type="text" id="maps" name="maps" class="@error('maps') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan IFrame Lokasi Sekolah" value="{{ old('maps',$sekolah->profile->maps ?? '' ) }}" />
-                        @error('maps')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
+    <div class="admin-card">
+        <h1 class="admin-title">Edit Profil {{ $sekolah->nama }}</h1>
+        <p class="admin-subtitle">Halaman untuk mengatur Profile Sekolah Naungan</p>
+        <div class="admin-divider"></div>
 
-                    <div class="mb-2 col-span-4">
-                        <label for="contact" class="block text-sm mb-2">Kontak Sekolah</label>
-                        <input type="text" id="contact" name="contact" class="@error('contact') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Kontak Sekolah" value="{{ old('contact',$sekolah->contact) }}" />
-                        @error('contact')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        <label for="email" class="block text-sm mb-2">Email Sekolah</label>
-                        <input type="text" id="email" name="email" class="@error('email') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Email Sekolah" value="{{ old('email',$sekolah->email) }}" />
-                        @error('email')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi dan Harus Berformat Email</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        <label for="nama_kepsek" class="block text-sm mb-2">Nama Kepala Sekolah</label>
-                        <input type="text" id="nama_kepsek" name="nama_kepsek" class="@error('nama_kepsek') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Nama Kepala Sekolah" value="{{ old('nama_kepsek',$sekolah->profile->nama_kepsek ?? '') }}" />
-                        @error('nama_kepsek')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        @if ($sekolah->profile && $sekolah->profile->gambar_kepsek != "")
-                            <p class="text-sm mb-2">Gambar Kepala Sekolah Yang Sudah Diupload</p>
-                            <img class="w-full sm:w-[35%] mb-2" src="{{ asset('storage/kepsek/'.$sekolah->profile->gambar_kepsek) }}"></img>
-                        @endif
-                        <label class="block mb-2 text-sm font-medium text-gray-900 " for="gambar_kepsek">Upload Gambar Kepsek</label>
-                        <input class="block w-full text-sm border rounded-lg cursor-pointer  @error('gambar_kepsek') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 @else bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-700 @endif" id="gambar_kepsek" name="gambar_kepsek" type="file" placeholder="Masukkan File Gambar Yang Akan Diupload">
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="file_input_help">PNG atau JPG dengan size max.2MB .</p>
-                        @error('gambar_kepsek')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> {{$message}}</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        @if ($sekolah->profile && $sekolah->profile->gambar_sekolah != "")
-                            <p class="text-sm mb-2">Gambar Sekolah</p>
-                            <img class="w-full sm:w-[35%] mb-2" src="{{ asset('storage/sekolah/'.$sekolah->profile->gambar_sekolah) }}"></img>
-                        @endif
-                        <label class="block mb-2 text-sm font-medium text-gray-900 " for="gambar_sekolah">Upload Gambar Sekolah</label>
-                        <input class="block w-full text-sm border rounded-lg cursor-pointer  @error('gambar_sekolah') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 @else bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-700 @endif" id="gambar_sekolah" name="gambar_sekolah" type="file" placeholder="Masukkan File Gambar Yang Akan Diupload">
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="file_input_help">PNG atau JPG dengan size max.2MB .</p>
-                        @error('gambar_sekolah')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> {{$message}}</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="sk_izin_operasional" class="block text-sm mb-2">SK Izin Operasional</label>
-                        <input type="text" id="sk_izin_operasional" name="sk_izin_operasional" class="@error('sk_izin_operasional') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan sk_izin_operasional Sekolah" value="{{ old('sk_izin_operasional',$sekolah->profile->sk_izin_operasional ?? '') }}" />
-                        @error('sk_izin_operasional')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4 sm:col-span-2">
-                        <label for="tanggal_izin_operasional" class="block text-sm mb-2">Tanggal Izin Operasional</label>
-                        <input type="date" id="tanggal_izin_operasional" name="tanggal_izin_operasional" class="@error('tanggal_izin_operasional') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan tanggal_izin_operasional Sekolah" value="{{ old('tanggal_izin_operasional',$sekolah->profile->tanggal_izin_operasional ?? '') }}" />
-                        @error('tanggal_izin_operasional')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4 col-span-4">
-                        <label for="deskripsi" class="block text-sm mb-2">Deskripsi Singkat Sekolah</label>
-                        <textarea class="textarea-tinymce" id="deskripsi" name="deskripsi" id="deskripsi">{{old('deskripsi',$sekolah->profile->deskripsi ?? '')}}</textarea>
-                        @error('deskripsi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4 col-span-4">
-                        <label for="visi_sekolah" class="block text-sm mb-2">Visi Sekolah</label>
-                        <textarea class="textarea-tinymce" id="visi_sekolah" name="visi_sekolah" id="visi_sekolah">{{old('visi_sekolah',$sekolah->profile->visi_sekolah ?? '')}}</textarea>
-                        @error('visi_sekolah')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4 col-span-4">
-                        <label for="misi_sekolah" class="block text-sm mb-2">Misi Sekolah</label>
-                        <textarea class="textarea-tinymce" id="misi_sekolah" name="misi_sekolah" id="misi_sekolah">{{old('misi_sekolah',$sekolah->profile->misi_sekolah ?? '')}}</textarea>
-                        @error('misi_sekolah')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4 col-span-4">
-                        <label for="kata_sambutan_kepsek" class="block text-sm mb-2">Kata Sambutan Kepala Sekolah</label>
-                        <textarea class="textarea-tinymce" id="kata_sambutan_kepsek" name="kata_sambutan_kepsek" id="kata_sambutan_kepsek">{{old('kata_sambutan_kepsek',$sekolah->profile->kata_sambutan_kepsek ?? '')}}</textarea>
-                        @error('kata_sambutan_kepsek')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mb-2 col-span-4">
-                        <label for="akreditasi" class="block text-sm mb-2">Akreditasi</label>
-                        <select id="akreditasi" class="@error('akreditasi') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror rounded-lg block w-full p-2.5" name="akreditasi">
-                            <option value="">Pilih Salah Satu</option>
-                            <option value="A" @if(old('akreditasi',$sekolah->profile->akreditasi ?? '') == 'A') selected @endif>A</option>
-                            <option value="A" @if(old('akreditasi',$sekolah->profile->akreditasi ?? '') == 'B') selected @endif>B</option>
-                            <option value="A" @if(old('akreditasi',$sekolah->profile->akreditasi ?? '') == 'C') selected @endif>C</option>
-                            <option value="A" @if(old('akreditasi',$sekolah->profile->akreditasi ?? '') == 'D') selected @endif>D</option>
+        <form method="post" action="{{ route('profile.update', $sekolah->uuid) }}" enctype="multipart/form-data">
+            @method('put')
+            @csrf
+            <div class="admin-form has-panel">
+                <div class="admin-form-main">
+                    <section class="admin-section">
+                        <h2 class="admin-section-title"><span class="material-icons-round" aria-hidden="true">badge</span>Identitas Sekolah</h2>
+                        <div class="admin-fields cols-2">
+                            <x-form.field name="nama" label="Nama Sekolah" placeholder="Masukkan Nama Sekolah" :value="$sekolah->nama" disabled span />
+                            <x-form.field name="nss" type="number" label="NSS Sekolah" placeholder="Masukkan nss Sekolah" :value="$profil->nss ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="npsn" type="number" label="Nomor Pokok Sekolah Nasional (NPSN)" placeholder="Masukkan npsn Sekolah" :value="$profil->npsn ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="sk_izin_operasional" label="SK Izin Operasional" placeholder="Masukkan sk_izin_operasional Sekolah" :value="$profil->sk_izin_operasional ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="tanggal_izin_operasional" type="date" label="Tanggal Izin Operasional" :value="$profil->tanggal_izin_operasional ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="nama_kepsek" label="Nama Kepala Sekolah" placeholder="Masukkan Nama Kepala Sekolah" :value="$profil->nama_kepsek ?? ''" pesan="Wajib Diisi" span />
+                        </div>
+                    </section>
 
-                        </select>
-                        @error('akreditasi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> {{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-4 sm:col-span-2">
-                        <label for="jumlah_siswa_perempuan" class="block text-sm mb-2">Jumlah Siswa Perempuan</label>
-                        <input type="number" id="jumlah_siswa_perempuan" name="jumlah_siswa_perempuan" class="@error('jumlah_siswa_perempuan') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Jumlah Siswa Perempuan di Sekolah" value="{{ old('jumlah_siswa_perempuan',$jumlah_siswa_perempuan ?? '') }}" />
-                        @error('jumlah_siswa_perempuan')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-4 sm:col-span-2">
-                        <label for="jumlah_siswa_laki" class="block text-sm mb-2">Jumlah Siswa Laki-laki</label>
-                        <input type="number" id="jumlah_siswa_laki" name="jumlah_siswa_laki" class="@error('jumlah_siswa_laki') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Jumlah Siswa Laki-Laki di Sekolah" value="{{ old('jumlah_siswa_laki',$jumlah_siswa_laki ?? '') }}" />
-                        @error('jumlah_siswa_laki')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
+                    <section class="admin-section">
+                        <h2 class="admin-section-title"><span class="material-icons-round" aria-hidden="true">place</span>Alamat &amp; Kontak</h2>
+                        <div class="admin-fields cols-2">
+                            <x-form.field name="alamat" type="textarea" label="Alamat Sekolah" placeholder="Masukkan Alamat Sekolah" :value="$profil->alamat_jalan ?? $sekolah->alamat" pesan="Wajib Diisi" span />
+                            <x-form.field name="kelurahan" label="Kelurahan" placeholder="Masukkan kelurahan Sekolah" :value="$profil->alamat_kelurahan ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="kecamatan" label="Kecamatan" placeholder="Masukkan kecamatan Sekolah" :value="$profil->alamat_kecamatan ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="kota" label="Kota" placeholder="Masukkan kota Sekolah" :value="$profil->alamat_kota ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="provinsi" label="Provinsi" placeholder="Masukkan provinsi Sekolah" :value="$profil->alamat_provinsi ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="kode_pos" label="Kode Pos" placeholder="Masukkan Kode Pos Sekolah" :value="$profil->alamat_kode_pos ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="contact" label="Kontak Sekolah" placeholder="Masukkan Kontak Sekolah" :value="$sekolah->contact" pesan="Wajib Diisi" />
+                            <x-form.field name="email" label="Email Sekolah" placeholder="Masukkan Email Sekolah" :value="$sekolah->email" pesan="Wajib Diisi dan Harus Berformat Email" span />
+                            <x-form.field name="maps" label="IFrame Peta Lokasi Sekolah" placeholder="Masukkan IFrame Lokasi Sekolah" :value="$profil->maps ?? ''" pesan="Wajib Diisi" hint="Tempel kode embed dari Google Maps (Bagikan → Sematkan peta)." span />
+                        </div>
+                    </section>
 
-                    <div class="mt-4 col-span-4 sm:col-span-2">
-                        <label for="jumlah_guru_perempuan" class="block text-sm mb-2">Jumlah Guru Perempuan</label>
-                        <input type="number" id="jumlah_guru_perempuan" name="jumlah_guru_perempuan" class="@error('jumlah_guru_perempuan') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Jumlah Guru Perempuan di Sekolah" value="{{ old('jumlah_guru_perempuan',$jumlah_guru_perempuan ?? '') }}" />
-                        @error('jumlah_guru_perempuan')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-4 sm:col-span-2">
-                        <label for="jumlah_guru_laki" class="block text-sm mb-2">Jumlah Guru Laki Laki</label>
-                        <input type="number" id="jumlah_guru_laki" name="jumlah_guru_laki" class="@error('jumlah_guru_laki') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Jumlah Guru Laki-Laki di Sekolah" value="{{ old('jumlah_guru_laki',$jumlah_guru_laki ?? '') }}" />
-                        @error('jumlah_guru_laki')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-4">
-                        <label for="jumlah_guru_sertifikasi" class="block text-sm mb-2">Jumlah Guru Sertifikasi</label>
-                        <input type="number" id="jumlah_guru_sertifikasi" name="jumlah_guru_sertifikasi" class="@error('jumlah_guru_sertifikasi') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Jumlah Guru sertifikasi di Sekolah" value="{{ old('jumlah_guru_sertifikasi',$sekolah->profile->jumlah_guru_sertifikasi ?? '') }}" />
-                        @error('jumlah_guru_sertifikasi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="pendik_akhir_guru_smp" class="block text-sm mb-2">Pendidikan Akhir Guru SMP</label>
-                        <input type="number" id="pendik_akhir_guru_smp" name="pendik_akhir_guru_smp" class="@error('pendik_akhir_guru_smp') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Pendidikan Akhir Guru SMP di Sekolah" value="{{ old('pendik_akhir_guru_smp',$pendik_akhir_smp ?? '') }}" />
-                        @error('pendik_akhir_guru_smp')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="pendik_akhir_guru_sma" class="block text-sm mb-2">Pendidikan Akhir Guru SMA/K</label>
-                        <input type="number" id="pendik_akhir_guru_sma" name="pendik_akhir_guru_sma" class="@error('pendik_akhir_guru_sma') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Pendidikan Akhir Guru SMA/K di Sekolah" value="{{ old('pendik_akhir_guru_sma',$pendik_akhir_sma ?? '') }}" />
-                        @error('pendik_akhir_guru_sma')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="pendik_akhir_guru_s1" class="block text-sm mb-2">Pendidikan Akhir Guru S1</label>
-                        <input type="number" id="pendik_akhir_guru_s1" name="pendik_akhir_guru_s1" class="@error('pendik_akhir_guru_s1') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Pendidikan Akhir Guru S1 di Sekolah" value="{{ old('pendik_akhir_guru_s1',$pendik_akhir_s1 ?? '') }}" />
-                        @error('pendik_akhir_guru_s1')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="pendik_akhir_guru_s2" class="block text-sm mb-2">Pendidikan Akhir Guru S2</label>
-                        <input type="number" id="pendik_akhir_guru_s2" name="pendik_akhir_guru_s2" class="@error('pendik_akhir_guru_s2') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Pendidikan Akhir Guru S2 di Sekolah" value="{{ old('pendik_akhir_guru_s2',$pendik_akhir_s2 ?? '') }}" />
-                        @error('pendik_akhir_guru_s2')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="prestasi_akademik_kota" class="block text-sm mb-2">Prestasi Akademik Kota</label>
-                        <input type="number" id="prestasi_akademik_kota" name="prestasi_akademik_kota" class="@error('prestasi_akademik_kota') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Kota di Sekolah" value="{{ old('prestasi_akademik_kota',$prestasi_akademik_kota ?? '') }}" />
-                        @error('prestasi_akademik_kota')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="prestasi_akademik_provinsi" class="block text-sm mb-2">Prestasi Akademik Provinsi</label>
-                        <input type="number" id="prestasi_akademik_provinsi" name="prestasi_akademik_provinsi" class="@error('prestasi_akademik_provinsi') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Provinsi di Sekolah" value="{{ old('prestasi_akademik_provinsi',$prestasi_akademik_provinsi ?? '') }}" />
-                        @error('prestasi_akademik_provinsi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="col-span-2 grid grid-cols-subgrid gap-2">
-                        <div class="mt-4 col-span-2 col-start-1 col-end-2">
-                            <label for="prestasi_akademik_nasional" class="block text-sm mb-2">Prestasi Akademik Nasional</label>
-                            <input type="number" id="prestasi_akademik_nasional" name="prestasi_akademik_nasional" class="@error('prestasi_akademik_nasional') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Nasional di Sekolah" value="{{ old('prestasi_akademik_nasional',$prestasi_akademik_nasional ?? '') }}" />
-                            @error('prestasi_akademik_nasional')
-                                <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
+                    <section class="admin-section">
+                        <h2 class="admin-section-title"><span class="material-icons-round" aria-hidden="true">article</span>Konten Profil</h2>
+                        <div class="admin-fields">
+                            <x-form.field name="deskripsi" type="textarea" label="Deskripsi Singkat Sekolah" class="textarea-tinymce" :value="$profil->deskripsi ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="visi_sekolah" type="textarea" label="Visi Sekolah" class="textarea-tinymce" :value="$profil->visi_sekolah ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="misi_sekolah" type="textarea" label="Misi Sekolah" class="textarea-tinymce" :value="$profil->misi_sekolah ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="kata_sambutan_kepsek" type="textarea" label="Kata Sambutan Kepala Sekolah" class="textarea-tinymce" :value="$profil->kata_sambutan_kepsek ?? ''" pesan="Wajib Diisi" />
+                        </div>
+                    </section>
+
+                    <section class="admin-section">
+                        <h2 class="admin-section-title"><span class="material-icons-round" aria-hidden="true">groups</span>Siswa &amp; Guru</h2>
+                        <div class="admin-fields cols-2">
+                            <x-form.field name="jumlah_siswa_perempuan" type="number" min="0" label="Jumlah Siswa Perempuan" placeholder="Masukkan Jumlah Siswa Perempuan di Sekolah" :value="$jumlah_siswa['p'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="jumlah_siswa_laki" type="number" min="0" label="Jumlah Siswa Laki-laki" placeholder="Masukkan Jumlah Siswa Laki-Laki di Sekolah" :value="$jumlah_siswa['l'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="jumlah_guru_perempuan" type="number" min="0" label="Jumlah Guru Perempuan" placeholder="Masukkan Jumlah Guru Perempuan di Sekolah" :value="$jumlah_guru['p'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="jumlah_guru_laki" type="number" min="0" label="Jumlah Guru Laki Laki" placeholder="Masukkan Jumlah Guru Laki-Laki di Sekolah" :value="$jumlah_guru['l'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="jumlah_guru_sertifikasi" type="number" min="0" label="Jumlah Guru Sertifikasi" placeholder="Masukkan Jumlah Guru sertifikasi di Sekolah" :value="$profil->jumlah_guru_sertifikasi ?? ''" pesan="Wajib Diisi" span />
+                        </div>
+                        <p class="mt-6 mb-3 text-sm font-bold text-mw-navy">Pendidikan Akhir Guru</p>
+                        <div class="admin-fields cols-2 xl:!grid-cols-4">
+                            <x-form.field name="pendik_akhir_guru_smp" type="number" min="0" label="SMP" placeholder="Jumlah guru" :value="$pendik_akhir_guru['smp'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="pendik_akhir_guru_sma" type="number" min="0" label="SMA/K" placeholder="Jumlah guru" :value="$pendik_akhir_guru['sma'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="pendik_akhir_guru_s1" type="number" min="0" label="S1" placeholder="Jumlah guru" :value="$pendik_akhir_guru['s1'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="pendik_akhir_guru_s2" type="number" min="0" label="S2" placeholder="Jumlah guru" :value="$pendik_akhir_guru['s2'] ?? ''" pesan="Wajib Diisi" />
+                        </div>
+                    </section>
+
+                    <section class="admin-section">
+                        <h2 class="admin-section-title"><span class="material-icons-round" aria-hidden="true">emoji_events</span>Prestasi</h2>
+                        <p class="mb-3 text-sm font-bold text-mw-navy">Prestasi Akademik</p>
+                        <div class="admin-fields cols-3">
+                            <x-form.field name="prestasi_akademik_kota" type="number" min="0" label="Tingkat Kota" placeholder="Jumlah prestasi" :value="$prestasi_akademik['kota'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="prestasi_akademik_provinsi" type="number" min="0" label="Tingkat Provinsi" placeholder="Jumlah prestasi" :value="$prestasi_akademik['provinsi'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="prestasi_akademik_nasional" type="number" min="0" label="Tingkat Nasional" placeholder="Jumlah prestasi" :value="$prestasi_akademik['nasional'] ?? ''" pesan="Wajib Diisi" />
+                        </div>
+                        <p class="mt-6 mb-3 text-sm font-bold text-mw-navy">Prestasi Non Akademik</p>
+                        <div class="admin-fields cols-3">
+                            <x-form.field name="prestasi_non_akademik_kota" type="number" min="0" label="Tingkat Kota" placeholder="Jumlah prestasi" :value="$prestasi_non_akademik['kota'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="prestasi_non_akademik_provinsi" type="number" min="0" label="Tingkat Provinsi" placeholder="Jumlah prestasi" :value="$prestasi_non_akademik['provinsi'] ?? ''" pesan="Wajib Diisi" />
+                            <x-form.field name="prestasi_non_akademik_nasional" type="number" min="0" label="Tingkat Nasional" placeholder="Jumlah prestasi" :value="$prestasi_non_akademik['nasional'] ?? ''" pesan="Wajib Diisi" />
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="admin-form-panel">
+                    <x-form.select name="akreditasi" label="Akreditasi" :options="$opsiAkreditasi" :value="$profil->akreditasi ?? ''" kosong="Pilih Salah Satu" pesan="server" />
+
+                    @foreach ([
+                        ['gambar_kepsek', 'Foto Kepala Sekolah', 'kepsek', 'aspect-[4/5]'],
+                        ['gambar_sekolah', 'Foto Sekolah', 'sekolah', 'aspect-[16/10]'],
+                    ] as [$kolom, $judul, $folder, $rasio])
+                        @php $ada = $profil && $profil->{$kolom} != ''; @endphp
+                        <div class="form-group">
+                            <label for="{{ $kolom }}" @class(['spmb-label', 'is-error' => $errors->has($kolom)])>{{ $judul }}</label>
+                            <img id="preview-{{ $kolom }}" src="{{ $ada ? asset('storage/'.$folder.'/'.$profil->{$kolom}) : '' }}" alt="" @class(['mb-3 w-full rounded-xl object-cover ring-1 ring-mw-navy/10', $rasio, 'hidden' => !$ada]) onerror="this.onerror=null;this.src='{{ $noImage }}'">
+                            <input @class(['admin-file', 'is-error' => $errors->has($kolom)]) id="{{ $kolom }}" name="{{ $kolom }}" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" data-preview="preview-{{ $kolom }}">
+                            <p class="mt-1.5 text-[13px] text-mw-navy/55">PNG atau JPG dengan size max.2MB .{{ $ada ? ' Kosongkan bila tidak ingin mengganti.' : '' }}</p>
+                            @error($kolom)
+                                <p class="spmb-error"><span class="font-semibold">Perhatian!</span> {{ $message }}</p>
                             @enderror
                         </div>
+                    @endforeach
+
+                    <div class="admin-actions border-t border-mw-navy/8 pt-4">
+                        <button type="submit" name="submit" class="admin-btn"><span class="material-icons-round !text-[18px]" aria-hidden="true">save</span>Simpan</button>
+                        <a href="{{ route('profile.show', $sekolah->uuid) }}" class="admin-btn-ghost">Batal</a>
                     </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="prestasi_non_akademik_kota" class="block text-sm mb-2">Prestasi Non Akademik Kota</label>
-                        <input type="number" id="prestasi_non_akademik_kota" name="prestasi_non_akademik_kota" class="@error('prestasi_non_akademik_kota') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Kota di Sekolah" value="{{ old('prestasi_non_akademik_kota',$prestasi_non_akademik_kota ?? '') }}" />
-                        @error('prestasi_non_akademik_kota')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="prestasi_non_akademik_provinsi" class="block text-sm mb-2">Prestasi Non Akademik Provinsi</label>
-                        <input type="number" id="prestasi_non_akademik_provinsi" name="prestasi_non_akademik_provinsi" class="@error('prestasi_non_akademik_provinsi') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Provinsi di Sekolah" value="{{ old('prestasi_non_akademik_provinsi',$prestasi_non_akademik_provinsi ?? '') }}" />
-                        @error('prestasi_non_akademik_provinsi')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-2 sm:col-span-1">
-                        <label for="prestasi_non_akademik_nasional" class="block text-sm mb-2">Prestasi Non Akademik Nasional</label>
-                        <input type="number" id="prestasi_non_akademik_nasional" name="prestasi_non_akademik_nasional" class="@error('prestasi_non_akademik_nasional') bg-red-50 border border-red-500 text-red-900 placeholder-red-700 focus:ring-red-200 focus:border-red-500 @else bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 @enderror block w-full p-2.5 rounded-lg" placeholder="Masukkan Prestasi Akademik Nasional di Sekolah" value="{{ old('prestasi_non_akademik_nasional',$prestasi_non_akademik_nasional ?? '') }}" />
-                        @error('prestasi_non_akademik_nasional')
-                            <p class="text-xs text-red-600 dark:text-red-500 mt-1"><span class="font-medium">Perhatian!</span> Wajib Diisi</p>
-                        @enderror
-                    </div>
-                    <div class="mt-4 col-span-4">
-                        <button type="submit" name="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center cursor-pointer">Simpan</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+                </aside>
+            </div>
+        </form>
     </div>
+
     <script type="text/javascript">
         tinymce.init({
             selector: ".textarea-tinymce",
@@ -338,6 +133,16 @@
                 "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough removeformat",
             toolbar2:
                 "link image media table mergetags | hecklist numlist bullist indent outdent | align lineheight",
+        });
+        // Pratinjau foto yang dipilih sebelum disimpan
+        document.querySelectorAll('input[type=file][data-preview]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                const img = document.getElementById(this.dataset.preview);
+                if (!file || !img) return;
+                img.src = URL.createObjectURL(file);
+                img.classList.remove('hidden');
+            });
         });
     </script>
 @endsection
