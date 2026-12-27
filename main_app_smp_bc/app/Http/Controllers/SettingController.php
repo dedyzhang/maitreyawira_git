@@ -42,6 +42,7 @@ class SettingController extends Controller
         'manage_feedback' => 'Merespon Saran & Masukan Pengguna',
         'manage_settings' => 'Mengelola Pengaturan Sistem',
         'manage_perangkat' => 'Memantau Perangkat Ajar Guru',
+        'sahkan_perangkat' => 'Mengesahkan Perangkat Ajar & Mengatur Kalender Pendidikan',
         'manage_rapat' => 'Mengelola Agenda Rapat (Notulen)',
         'manage_kaih' => 'Mengelola Kuesioner & Rekap 7 KAIH',
         'view_survei' => 'Melihat Rekap Survei Pembelajaran',
@@ -254,6 +255,7 @@ class SettingController extends Controller
             'sekolah_lng' => 'nullable|numeric|between:-180,180',
             'absen_radius' => 'required|integer|min:10|max:5000',
             'qr_absensi_mode' => 'nullable|in:harian,tetap',
+            'qr_geo_v2' => 'sometimes|boolean',
             'sekolah_geo_points' => 'nullable|string|max:8000',
             'absen_rush_bonus' => 'nullable|integer|min:0|max:500',
             'absen_rush_start' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
@@ -313,6 +315,11 @@ class SettingController extends Controller
         // Sekolah boleh matikan pelacakan GPS sepenuhnya (preferensi masing2 sekolah) — kalau
         // nonaktif, absen QR tak lagi meminta izin lokasi & server tak menolak berdasar jarak.
         Setting::set('qr_geo_wajib', $request->boolean('qr_geo_wajib') ? '1' : '0');
+
+        $gpsBaru = $request->boolean('qr_geo_v2') ? '1' : '0';
+        if (Setting::get('qr_geo_v2', '0') !== $gpsBaru) {
+            Setting::set('qr_geo_v2', $gpsBaru);
+        }
 
         $msg = 'Lokasi & QR absensi disimpan.';
         if ($skipped > 0) {
@@ -623,6 +630,7 @@ class SettingController extends Controller
         $request->validate([
             'kop_logo_kiri' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'kop_logo_kanan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'logo_sampul_perangkat' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'kop_backdrop' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'kop_teks' => 'nullable|string|max:20000',
             'judul_rapor' => 'nullable|string|max:255',
@@ -632,7 +640,7 @@ class SettingController extends Controller
             'cap_sekolah' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
         ]);
 
-        foreach (['kop_logo_kiri', 'kop_logo_kanan', 'kop_backdrop', 'ttd_kepala_sekolah', 'ttd_walikelas', 'cap_sekolah'] as $field) {
+        foreach (['kop_logo_kiri', 'kop_logo_kanan', 'logo_sampul_perangkat', 'kop_backdrop', 'ttd_kepala_sekolah', 'ttd_walikelas', 'cap_sekolah'] as $field) {
             if ($request->hasFile($field)) {
                 // hapus file lama bila ada
                 $old = Setting::get($field);
